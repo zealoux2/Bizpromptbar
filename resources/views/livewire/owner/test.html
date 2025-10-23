@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brew & Sip | Online Drink Ordering</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+        .fade-enter-active, .fade-leave-active {
+            transition: opacity 0.3s ease;
+        }
+        .fade-enter, .fade-leave-to {
+            opacity: 0;
+        }
+        .slide-enter-active, .slide-leave-active {
+            transition: transform 0.3s ease;
+        }
+        .slide-enter, .slide-leave-to {
+            transform: translateX(100%);
+        }
+        .accordion-enter-active, .accordion-leave-active {
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        .accordion-enter, .accordion-leave-to {
+            max-height: 0;
+            opacity: 0;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div x-data="drinkOrdering()" class="min-h-screen">
+        <!-- Header -->
+        <header class="bg-gradient-to-r from-purple-600 to-indigo-700 text-white shadow-lg sticky top-0 z-10">
+            <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-wine-glass-alt text-2xl"></i>
+                    <h1 class="text-2xl font-bold">Brew & Sip</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button @click="cartOpen = !cartOpen" class="relative bg-white text-indigo-700 px-4 py-2 rounded-lg font-medium hover:bg-indigo-50 transition-all duration-300 shadow-md">
+                        <i class="fas fa-shopping-cart mr-2"></i>Cart
+                        <span x-show="cartCount > 0" x-text="cartCount" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-6 w-6 flex items-center justify-center"></span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="container mx-auto px-4 py-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Product Categories -->
+                <div class="lg:col-span-2">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">Our Drinks Menu</h2>
+                    
+                    <!-- Categories Accordion -->
+                    <div class="space-y-4">
+                        <!-- Beer Category -->
+                        <div x-data="{ open: true }" class="bg-white rounded-xl shadow-md overflow-hidden">
+                            <button @click="open = !open" class="w-full px-6 py-4 text-left bg-gradient-to-r from-amber-500 to-amber-600 text-white font-semibold flex justify-between items-center">
+                                <div class="flex items-center">
+                                    <i class="fas fa-beer mr-3"></i>
+                                    <span>Beers</span>
+                                </div>
+                                <i x-show="!open" class="fas fa-chevron-down transition-transform duration-300"></i>
+                                <i x-show="open" class="fas fa-chevron-up transition-transform duration-300"></i>
+                            </button>
+                            <div x-show="open" x-collapse class="accordion-enter-active accordion-leave-active">
+                                <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <!-- Beer Products -->
+                                    <template x-for="product in products.filter(p => p.category === 'Beer')" :key="product.id">
+                                        <div class="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-lg transition-all duration-300">
+                                            <div class="flex space-x-4">
+                                                <div class="flex-shrink-0">
+                                                    <img :src="product.image" :alt="product.name" class="w-20 h-20 object-cover rounded-lg">
+                                                </div>
+                                                <div class="flex-grow">
+                                                    <h3 class="font-semibold text-gray-800" x-text="product.name"></h3>
+                                                    <p class="text-gray-600 text-sm mt-1" x-text="product.description"></p>
+                                                    <div class="flex justify-between items-center mt-3">
+                                                        <span class="text-lg font-bold text-indigo-700" x-text="'$' + product.price"></span>
+                                                        <div class="flex items-center space-x-2">
+                                                            <button @click="decreaseQuantity(product)" class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center hover:bg-gray-300 transition-colors">
+                                                                <i class="fas fa-minus text-gray-700"></i>
+                                                            </button>
+                                                            <input type="number" x-model="product.quantity" min="0" class="w-12 text-center border border-gray-300 rounded py-1">
+                                                            <button @click="increaseQuantity(product)" class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center hover:bg-gray-300 transition-colors">
+                                                                <i class="fas fa-plus text-gray-700"></i>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                    <button @click="addToCart(product)" class="w-full mt-3 bg-gradient-to-r from-amber-500 to-amber-600 text-white py-2 rounded-lg font-medium hover:from-amber-600 hover:to-amber-700 transition-all duration-300 shadow-md">
+                                                        Add to Cart
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Whiskey Category -->
+                        <div x-data="{ open: false }" class="bg-white rounded-xl shadow-md overflow-hidden">
+                            <button @click="open = !open" class="w-full px-6 py-4 text-left bg-gradient-to-r from-amber-800 to-amber-900 text-white font-semibold flex justify-between items-center">
+                                <div class="flex items-center">
+                                    <i class="fas fa-glass-whiskey mr-3"></i>
+                                    <span>Whiskey</span>
+                                </div>
+                                <i x-show="!open" class="fas fa-chevron-down transition-transform duration-300"></i>
+                                <i x-show="open" class="fas fa-chevron-up transition-transform duration-300"></i>
+                            </button>
+                            <div x-show="open" x-collapse class="accordion-enter-active accordion-leave-active">
+                                <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <!-- Whiskey Products -->
+                                    <template x-for="product in products.filter(p => p.category === 'Whiskey')" :key="product.id">
+                                        <div class="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-lg transition-all duration-300">
+                                            <div class="flex space-x-4">
+                                                <div class="flex-shrink-0">
+                                                    <img :src="product.image" :alt="product.name" class="w-20 h-20 object-cover rounded-lg">
+                                                </div>
+                                                <div class="flex-grow">
+                                                    <h3 class="font-semibold text-gray-800" x-text="product.name"></h3>
+                                                    <p class="text-gray-600 text-sm mt-1" x-text="product.description"></p>
+                                                    <div class="flex justify-between items-center mt-3">
+                                                        <span class="text-lg font-bold text-indigo-700" x-text="'$' + product.price"></span>
+                                                        <div class="flex items-center space-x-2">
+                                                            <button @click="decreaseQuantity(product)" class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center hover:bg-gray-300 transition-colors">
+                                                                <i class="fas fa-minus text-gray-700"></i>
+                                                            </button>
+                                                            <input type="number" x-model="product.quantity" min="0" class="w-12 text-center border border-gray-300 rounded py-1">
+                                                            <button @click="increaseQuantity(product)" class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center hover:bg-gray-300 transition-colors">
+                                                                <i class="fas fa-plus text-gray-700"></i>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                    <button @click="addToCart(product)" class="w-full mt-3 bg-gradient-to-r from-amber-800 to-amber-900 text-white py-2 rounded-lg font-medium hover:from-amber-900 hover:to-amber-950 transition-all duration-300 shadow-md">
+                                                        Add to Cart
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cocktails Category -->
+                        <div x-data="{ open: false }" class="bg-white rounded-xl shadow-md overflow-hidden">
+                            <button @click="open = !open" class="w-full px-6 py-4 text-left bg-gradient-to-r from-pink-500 to-pink-600 text-white font-semibold flex justify-between items-center">
+                                <div class="flex items-center">
+                                    <i class="fas fa-cocktail mr-3"></i>
+                                    <span>Cocktails</span>
+                                </div>
+                                <i x-show="!open" class="fas fa-chevron-down transition-transform duration-300"></i>
+                                <i x-show="open" class="fas fa-chevron-up transition-transform duration-300"></i>
+                            </button>
+                            <div x-show="open" x-collapse class="accordion-enter-active accordion-leave-active">
+                                <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <!-- Cocktail Products -->
+                                    <template x-for="product in products.filter(p => p.category === 'Cocktails')" :key="product.id">
+                                        <div class="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-lg transition-all duration-300">
+                                            <div class="flex space-x-4">
+                                                <div class="flex-shrink-0">
+                                                    <img :src="product.image" :alt="product.name" class="w-20 h-20 object-cover rounded-lg">
+                                                </div>
+                                                <div class="flex-grow">
+                                                    <h3 class="font-semibold text-gray-800" x-text="product.name"></h3>
+                                                    <p class="text-gray-600 text-sm mt-1" x-text="product.description"></p>
+                                                    <div class="flex justify-between items-center mt-3">
+                                                        <span class="text-lg font-bold text-indigo-700" x-text="'$' + product.price"></span>
+                                                        <div class="flex items-center space-x-2">
+                                                            <button @click="decreaseQuantity(product)" class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center hover:bg-gray-300 transition-colors">
+                                                                <i class="fas fa-minus text-gray-700"></i>
+                                                            </button>
+                                                            <input type="number" x-model="product.quantity" min="0" class="w-12 text-center border border-gray-300 rounded py-1">
+                                                            <button @click="increaseQuantity(product)" class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center hover:bg-gray-300 transition-colors">
+                                                                <i class="fas fa-plus text-gray-700"></i>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                    <button @click="addToCart(product)" class="w-full mt-3 bg-gradient-to-r from-pink-500 to-pink-600 text-white py-2 rounded-lg font-medium hover:from-pink-600 hover:to-pink-700 transition-all duration-300 shadow-md">
+                                                        Add to Cart
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Wine Category -->
+                        <div x-data="{ open: false }" class="bg-white rounded-xl shadow-md overflow-hidden">
+                            <button @click="open = !open" class="w-full px-6 py-4 text-left bg-gradient-to-r from-red-700 to-red-800 text-white font-semibold flex justify-between items-center">
+                                <div class="flex items-center">
+                                    <i class="fas fa-wine-bottle mr-3"></i>
+                                    <span>Wine</span>
+                                </div>
+                                <i x-show="!open" class="fas fa-chevron-down transition-transform duration-300"></i>
+                                <i x-show="open" class="fas fa-chevron-up transition-transform duration-300"></i>
+                            </button>
+                            <div x-show="open" x-collapse class="accordion-enter-active accordion-leave-active">
+                                <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <!-- Wine Products -->
+                                    <template x-for="product in products.filter(p => p.category === 'Wine')" :key="product.id">
+                                        <div class="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-lg transition-all duration-300">
+                                            <div class="flex space-x-4">
+                                                <div class="flex-shrink-0">
+                                                    <img :src="product.image" :alt="product.name" class="w-20 h-20 object-cover rounded-lg">
+                                                </div>
+                                                <div class="flex-grow">
+                                                    <h3 class="font-semibold text-gray-800" x-text="product.name"></h3>
+                                                    <p class="text-gray-600 text-sm mt-1" x-text="product.description"></p>
+                                                    <div class="flex justify-between items-center mt-3">
+                                                        <span class="text-lg font-bold text-indigo-700" x-text="'$' + product.price"></span>
+                                                        <div class="flex items-center space-x-2">
+                                                            <button @click="decreaseQuantity(product)" class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center hover:bg-gray-300 transition-colors">
+                                                                <i class="fas fa-minus text-gray-700"></i>
+                                                            </button>
+                                                            <input type="number" x-model="product.quantity" min="0" class="w-12 text-center border border-gray-300 rounded py-1">
+                                                            <button @click="increaseQuantity(product)" class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center hover:bg-gray-300 transition-colors">
+                                                                <i class="fas fa-plus text-gray-700"></i>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                    <button @click="addToCart(product)" class="w-full mt-3 bg-gradient-to-r from-red-700 to-red-800 text-white py-2 rounded-lg font-medium hover:from-red-800 hover:to-red-900 transition-all duration-300 shadow-md">
+                                                        Add to Cart
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cart Sidebar -->
+                <div x-show="cartOpen" x-transition:enter="slide-enter-active" x-transition:leave="slide-leave-active" class="lg:col-span-1">
+                    <div class="bg-white rounded-xl shadow-lg p-6 sticky top-24">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-xl font-bold text-gray-800">Your Order</h2>
+                            <button @click="cartOpen = false" class="text-gray-500 hover:text-gray-700">
+                                <i class="fas fa-times text-xl"></i>
+                            </button>
+                        </div>
+
+                        <!-- Cart Items -->
+                        <div class="space-y-4 max-h-96 overflow-y-auto pr-2">
+                            <template x-for="item in cart" :key="item.id">
+                                <div class="flex justify-between items-center border-b border-gray-200 pb-4">
+                                    <div>
+                                        <h3 class="font-medium text-gray-800" x-text="item.name"></h3>
+                                        <div class="flex items-center space-x-2 mt-1">
+                                            <button @click="decreaseCartQuantity(item)" class="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center hover:bg-gray-300 transition-colors">
+                                                <i class="fas fa-minus text-xs text-gray-700"></i>
+                                            </button>
+                                            <span x-text="item.quantity" class="text-gray-600"></span>
+                                            <button @click="increaseCartQuantity(item)" class="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center hover:bg-gray-300 transition-colors">
+                                                <i class="fas fa-plus text-xs text-gray-700"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="font-medium text-gray-800" x-text="'$' + (item.price * item.quantity).toFixed(2)"></p>
+                                        <button @click="removeFromCart(item)" class="text-red-500 hover:text-red-700 text-sm mt-1">
+                                            <i class="fas fa-trash"></i> Remove
+                                        </button>
+                                    </div>
+                                </div>
+                            </template>
+                            <div x-show="cart.length === 0" class="text-center py-8 text-gray-500">
+                                <i class="fas fa-shopping-cart text-4xl mb-3"></i>
+                                <p>Your cart is empty</p>
+                            </div>
+                        </div>
+
+                        <!-- Cart Total -->
+                        <div class="mt-6 pt-4 border-t border-gray-200">
+                            <div class="flex justify-between mb-2">
+                                <span class="text-gray-600">Subtotal</span>
+                                <span class="font-medium" x-text="'$' + cartSubtotal.toFixed(2)"></span>
+                            </div>
+                            <div class="flex justify-between mb-2">
+                                <span class="text-gray-600">Tax (10%)</span>
+                                <span class="font-medium" x-text="'$' + (cartSubtotal * 0.1).toFixed(2)"></span>
+                            </div>
+                            <div class="flex justify-between mb-4">
+                                <span class="text-gray-600">Service Fee</span>
+                                <span class="font-medium">$2.00</span>
+                            </div>
+                            <div class="flex justify-between text-lg font-bold">
+                                <span>Total</span>
+                                <span x-text="'$' + (cartSubtotal + (cartSubtotal * 0.1) + 2).toFixed(2)"></span>
+                            </div>
+                        </div>
+
+                        <!-- Order Button -->
+                        <button 
+                            @click="makeOrder" 
+                            :disabled="cart.length === 0"
+                            :class="{'bg-gray-400 cursor-not-allowed': cart.length === 0, 'bg-gradient-to-r from-purple-600 to-indigo-700 hover:from-purple-700 hover:to-indigo-800': cart.length > 0}"
+                            class="w-full mt-6 text-white py-3 rounded-lg font-bold transition-all duration-300 shadow-md flex items-center justify-center"
+                        >
+                            <i class="fas fa-paper-plane mr-2"></i>
+                            Make Order
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Order Success Modal -->
+        <div x-show="orderSuccess" x-transition:enter="fade-enter-active" x-transition:leave="fade-leave-active" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-20">
+            <div class="bg-white rounded-xl p-8 max-w-md mx-4 text-center">
+                <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-check text-green-600 text-2xl"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-800 mb-2">Order Placed!</h3>
+                <p class="text-gray-600 mb-6">Your order has been successfully submitted. You will receive your drinks shortly.</p>
+                <button @click="orderSuccess = false; cart = [];" class="bg-gradient-to-r from-purple-600 to-indigo-700 text-white px-6 py-2 rounded-lg font-medium hover:from-purple-700 hover:to-indigo-800 transition-all duration-300">
+                    Continue Shopping
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function drinkOrdering() {
+            return {
+                cartOpen: false,
+                orderSuccess: false,
+                products: [
+                    {
+                        id: 1,
+                        name: "Craft IPA",
+                        category: "Beer",
+                        price: 6.50,
+                        quantity: 0,
+                        description: "Hoppy and aromatic craft beer",
+                        image: "https://images.unsplash.com/photo-1559523161-0fc0d8b38a7a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80"
+                    },
+                    {
+                        id: 2,
+                        name: "Amber Lager",
+                        category: "Beer",
+                        price: 5.50,
+                        quantity: 0,
+                        description: "Smooth and malty amber lager",
+                        image: "https://images.unsplash.com/photo-1571613316887-6f8d5cbf7ef7?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80"
+                    },
+                    {
+                        id: 3,
+                        name: "Wheat Beer",
+                        category: "Beer",
+                        price: 6.00,
+                        quantity: 0,
+                        description: "Refreshing wheat beer with citrus notes",
+                        image: "https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80"
+                    },
+                    {
+                        id: 4,
+                        name: "Single Malt Scotch",
+                        category: "Whiskey",
+                        price: 12.00,
+                        quantity: 0,
+                        description: "Aged single malt with rich flavors",
+                        image: "https://images.unsplash.com/photo-1608270586620-248524c67de9?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80"
+                    },
+                    {
+                        id: 5,
+                        name: "Bourbon Whiskey",
+                        category: "Whiskey",
+                        price: 10.00,
+                        quantity: 0,
+                        description: "Smooth American bourbon",
+                        image: "https://images.unsplash.com/photo-1581017911355-bf84b6ad6e0a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80"
+                    },
+                    {
+                        id: 6,
+                        name: "Irish Whiskey",
+                        category: "Whiskey",
+                        price: 9.50,
+                        quantity: 0,
+                        description: "Smooth and triple-distilled",
+                        image: "https://images.unsplash.com/photo-1596464716127-f2a82984de30?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80"
+                    },
+                    {
+                        id: 7,
+                        name: "Mojito",
+                        category: "Cocktails",
+                        price: 9.00,
+                        quantity: 0,
+                        description: "Refreshing mint and lime cocktail",
+                        image: "https://images.unsplash.com/photo-1544145945-f90425340c7e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80"
+                    },
+                    {
+                        id: 8,
+                        name: "Margarita",
+                        category: "Cocktails",
+                        price: 10.00,
+                        quantity: 0,
+                        description: "Classic tequila cocktail with lime",
+                        image: "https://images.unsplash.com/photo-1470337458703-46ad1756a187?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80"
+                    },
+                    {
+                        id: 9,
+                        name: "Old Fashioned",
+                        category: "Cocktails",
+                        price: 11.00,
+                        quantity: 0,
+                        description: "Whiskey cocktail with bitters",
+                        image: "https://images.unsplash.com/photo-1570593818590-6d6d1418f835?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80"
+                    },
+                    {
+                        id: 10,
+                        name: "Cabernet Sauvignon",
+                        category: "Wine",
+                        price: 8.50,
+                        quantity: 0,
+                        description: "Full-bodied red wine",
+                        image: "https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80"
+                    },
+                    {
+                        id: 11,
+                        name: "Chardonnay",
+                        category: "Wine",
+                        price: 7.50,
+                        quantity: 0,
+                        description: "Crisp and buttery white wine",
+                        image: "https://images.unsplash.com/photo-1568213816046-0ee1c42bd559?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80"
+                    },
+                    {
+                        id: 12,
+                        name: "Rosé",
+                        category: "Wine",
+                        price: 8.00,
+                        quantity: 0,
+                        description: "Light and refreshing rosé wine",
+                        image: "https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80"
+                    }
+                ],
+                cart: [],
+                get cartCount() {
+                    return this.cart.reduce((total, item) => total + item.quantity, 0);
+                },
+                get cartSubtotal() {
+                    return this.cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+                },
+                increaseQuantity(product) {
+                    product.quantity++;
+                },
+                decreaseQuantity(product) {
+                    if (product.quantity > 0) {
+                        product.quantity--;
+                    }
+                },
+                addToCart(product) {
+                    if (product.quantity > 0) {
+                        const existingItem = this.cart.find(item => item.id === product.id);
+                        if (existingItem) {
+                            existingItem.quantity += product.quantity;
+                        } else {
+                            this.cart.push({
+                                ...product,
+                                quantity: product.quantity
+                            });
+                        }
+                        product.quantity = 0;
+                        this.cartOpen = true;
+                    }
+                },
+                increaseCartQuantity(item) {
+                    item.quantity++;
+                },
+                decreaseCartQuantity(item) {
+                    if (item.quantity > 1) {
+                        item.quantity--;
+                    } else {
+                        this.removeFromCart(item);
+                    }
+                },
+                removeFromCart(item) {
+                    this.cart = this.cart.filter(cartItem => cartItem.id !== item.id);
+                },
+                makeOrder() {
+                    if (this.cart.length > 0) {
+                        // In a real app, this would send the order to a backend
+                        this.orderSuccess = true;
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>
