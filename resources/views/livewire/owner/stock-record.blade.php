@@ -696,7 +696,10 @@
                 },
 
                 addItem() {
-                    if (!this.selectedProduct) return;
+                    if (!this.selectedProduct) {
+                        window.dispatchEvent(new CustomEvent('notify', { detail: 'Please select a product first.' }));
+                        return;
+                    }
 
                     const product = this.filteredProducts.find(p => p.id == this.selectedProduct);
                     if (!product) return;

@@ -51,14 +51,16 @@ class StockRecord extends Component
     {
         $barId = auth()->user()->bar->id;
 
-        dd($data);
-
         if (empty($data['items'])) {
             return $this->dispatch('notify', 'Please add at least one item before saving.');
         }
 
         if (empty($data['staff_id'])) {
             return $this->dispatch('notify', 'Please select a staff before submitting data.');
+        }
+
+        if (empty($data['payment_method'])) {
+            return $this->dispatch('notify', 'Please select the payment method before submitting data.');
         }
 
         $totalAmount = collect($data['items'])->sum(fn($item) => $item['price'] * $item['quantity']);
@@ -72,12 +74,13 @@ class StockRecord extends Component
             'amount_remitted' => (float)($data['amount_remitted'] ?? 0),
             'status' => 'completed',
             'payment_status' => 'paid',
+            'payment_method' => $data['payment_method'] ?? 'cash',
         ]);
 
         foreach ($data['items'] as $item) {
             OrderItem::create([
                 'order_id' => $order->id,
-                'product_id' => $item['product_id'],
+                'product_id' => $item['id'],
                 'quantity' => $item['quantity'],
                 'price' => $item['price'],
                 'subtotal' => $item['price'] * $item['quantity'],

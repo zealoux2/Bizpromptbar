@@ -20,6 +20,7 @@ class Order extends Model
         'loss',
         'status',
         'payment_status',
+        'payment_method',
     ];
 
     public function bar()
