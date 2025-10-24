@@ -359,7 +359,7 @@
                                     <span class="px-2 py-1 rounded-full text-xs font-semibold"
                                         :class="{
                                             'bg-green-100 text-green-700': order.payment_method === 'Cash' || order.payment_method === 'cash',
-                                            'bg-blue-100 text-blue-700': order.payment_method === 'Card' || order.payment_method === 'card',
+                                            'bg-blue-100 text-blue-700': order.payment_method === 'Pos' || order.payment_method === 'pos',
                                             'bg-yellow-100 text-yellow-700': order.payment_method === 'Transfer' || order.payment_method === 'transfer',
                                             'bg-gray-100 text-gray-600': !order.payment_method
                                         }"
@@ -604,15 +604,7 @@
                     <!-- Modal Buttons -->
                     <div class="border-t border-gray-200 p-6">
                         <div class="flex justify-end gap-3">
-                            <div 
-                                x-data="{ message: '', visible: false }"
-                                x-on:notify.window="message = $event.detail; visible = true; setTimeout(() => visible = false, 6000)"
-                                x-show="visible"
-                                x-transition
-                                class="z-50 bg-red-600 text-white px-4 py-2 rounded-lg shadow-lg"
-                            >
-                                <span x-text="message"></span>
-                            </div>
+
                             <button @click="openModal = false"
                                     class="px-6 py-3 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-100 transition-colors font-medium">
                                 Cancel

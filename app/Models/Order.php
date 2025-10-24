@@ -4,10 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Helper\GeneratesOrderNumber;
 
 class Order extends Model
 {
     use HasFactory;
+    use GeneratesOrderNumber;
 
     protected $fillable = [
         'bar_id',
@@ -36,5 +38,14 @@ class Order extends Model
     public function items()
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($order) {
+            $order->order_number = $order->generateUniqueOrderNumber();
+        });
     }
 }

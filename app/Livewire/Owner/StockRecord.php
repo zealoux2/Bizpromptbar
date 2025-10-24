@@ -8,10 +8,12 @@ use App\Models\Order;
 use App\Models\Staff;
 use App\Models\Product;
 use App\Models\OrderItem;
+use App\Helper\GeneratesOrderNumber;
 
 class StockRecord extends Component
 {
     use WithPagination;
+    use GeneratesOrderNumber;
 
     protected $paginationTheme = 'tailwind';
 
@@ -52,23 +54,26 @@ class StockRecord extends Component
         $barId = auth()->user()->bar->id;
 
         if (empty($data['items'])) {
-            return $this->dispatch('notify', 'Please add at least one item before saving.');
+            return $this->dispatch('error', 'Please add at least one item before saving.');
         }
 
         if (empty($data['staff_id'])) {
-            return $this->dispatch('notify', 'Please select a staff before submitting data.');
+            return $this->dispatch('error', 'Please select a staff before submitting data.');
         }
 
         if (empty($data['payment_method'])) {
-            return $this->dispatch('notify', 'Please select the payment method before submitting data.');
+            return $this->dispatch('error', 'Please select the payment method before submitting data.');
         }
 
         $totalAmount = collect($data['items'])->sum(fn($item) => $item['price'] * $item['quantity']);
 
+        
+        $orderNumber = $this->generateUniqueOrderNumber('ORD-', Order::class);
+
         $order = Order::create([
             'bar_id' => $barId,
             'staff_id' => $data['staff_id'],
-            'order_number' => 'ORD-' . strtoupper(uniqid()),
+            'order_number' => $orderNumber,
             'type' => 'manual',
             'total_amount' => $totalAmount,
             'amount_remitted' => (float)($data['amount_remitted'] ?? 0),
@@ -87,7 +92,7 @@ class StockRecord extends Component
             ]);
         }
 
-        $this->dispatch('notify', 'New sale recorded successfully.');
+        $this->dispatch('success', 'New sale recorded successfully.');
     }
 
     public function render()

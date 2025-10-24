@@ -49,6 +49,21 @@
         color: white;
         
     }
+
+    @keyframes slideIn {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes slideOut {
+        from { transform: translateX(0); opacity: 1; }
+        to { transform: translateX(100%); opacity: 0; }
+    }
+    .notification-enter {
+        animation: slideIn 0.3s ease-out forwards;
+    }
+    .notification-exit {
+        animation: slideOut 0.3s ease-in forwards;
+    }
 </style>
 
 <style>
@@ -56,6 +71,55 @@
 </style>
 @vite(['resources/css/app.css', 'resources/js/app.js'])
 @fluxAppearance
+
+
+{{-- SUCCESS NOTIFICATION --}}
+<div class="fixed top-10 right-10 z-50 space-y-4 w-80">
+    <div 
+        x-data="{ message: '', visible: false }"
+        x-on:success.window="message = $event.detail; visible = true; setTimeout(() => visible = false, 6000)"
+        x-show="visible"
+        x-transition:enter="notification-enter"
+        x-transition:leave="notification-exit"
+        class="bg-gradient-to-r from-green-500 to-emerald-600 text-white relative rounded-xl shadow-lg overflow-hidden"
+    >
+        <div class="p-4 text-white">
+            <div class="flex items-start gap-3">
+                <div class="flex-shrink-0 mt-1">
+                    <i class="fas fa-check-circle text-xl" ></i>
+                </div>
+                <div class="flex-1">
+                    <h3 class="font-semibold">Success</h3>
+                    <p class="text-sm mt-1 opacity-90" x-text="message"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{-- ERROR NOTIFICATION --}}
+<div class="fixed top-10 right-10 z-50 space-y-4 w-80">
+    <div 
+        x-data="{ message: '', visible: false }"
+        x-on:error.window="message = $event.detail; visible = true; setTimeout(() => visible = false, 6000)"
+        x-show="visible"
+        x-transition:enter="notification-enter"
+        x-transition:leave="notification-exit"
+        class="bg-gradient-to-r from-red-500 to-rose-600 text-white relative rounded-xl shadow-lg overflow-hidden"
+    >
+        <div class="p-4 text-white">
+            <div class="flex items-start gap-3">
+                <div class="flex-shrink-0 mt-1">
+                    <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+                </div>
+                <div class="flex-1">
+                    <h3 class="font-semibold">Error</h3>
+                    <p class="text-sm mt-1 opacity-90" x-text="message"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
 
 {{-- ERROR MODAL --}}
