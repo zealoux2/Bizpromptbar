@@ -1,4 +1,4 @@
-<div class="">
+<div class="space-y-6">
 
     <div class="mt-2 flex justify-between">
         <h1 class="md:text-2xl text-xl font-semibold text-gray-600 pt-1.5">
@@ -30,7 +30,7 @@
                 <div class="text-center">
                     <h3 class="text-gray-500  text-sm">Total Product In Stock</h3>    
                     <p class="md:text-2xl text-lg font-bold mt-1 text-gray-700 ">
-                        {{ $totalProductInStock ?? '0' }}
+                        {{ $totalProductInStock }}
                     </p>
                 </div>
             </div>
@@ -132,6 +132,122 @@
             </div>
         </div>
 
+    </div>
+
+
+        
+    <!-- Search and Filters Order Summary and Tables-->
+    <div class="bg-white rounded-xl shadow-sm p-4 sm:p-6 mb-6 space-y-8 border">
+
+        <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-100">
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-green-600 rounded-lg shadow">
+                    <i class="fas fa-users text-white text-lg"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl font-bold text-gray-800">Recent Transactions</h2>
+                    <p class="text-gray-500 text-sm mt-1">All sales transactions for the selected period</p>
+                </div>
+            </div>
+            <div class="text-sm text-gray-500">
+                {{ $orders->count() }} {{ Str::plural('record', $orders->count()) }} found
+            </div>
+        </div>
+
+        <!-- Orders List: keep your original table markup and styling, server-render rows -->
+        <div class="bg-gray-50 rounded-md shadow-soft border border-gray-200 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200 text-xs">
+                    <thead class="bg-gray-100">
+                        <tr>
+                            <th class="px-3 py-3 text-left font-semibold text-gray-700">Date</th>
+                            <th class="px-3 py-3 text-left font-semibold text-gray-700">Transaction ID</th>
+                            <th class="px-3 py-3 text-left font-semibold text-gray-700">Staff</th>
+                            <th class="px-3 py-3 text-center font-semibold text-gray-700">Products</th>
+                            <th class="px-3 py-3 text-center font-semibold text-gray-700">Total</th>
+                            <th class="px-3 py-3 text-center font-semibold text-gray-700">Remitted</th>
+                            <th class="px-3 py-3 text-center font-semibold text-gray-700">Balance</th>
+                            <th class="px-3 py-3 text-center font-semibold text-gray-700">Payment</th>
+                            <th class="px-3 py-3 text-center font-semibold text-gray-700">Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody class="divide-y divide-gray-100">
+                        {{-- Server rendered rows from Livewire pagination --}}
+                        @foreach ($orders as $order)
+                            <tr class="hover:bg-gray-50 transition-colors duration-150">
+                                <!-- Date -->
+                                <td class="px-3 py-3 text-gray-600">{{ $order->created_at->toDateString() }}</td>
+
+                                <!-- Transaction ID -->
+                                <td class="px-3 py-3 font-medium text-gray-800">{{ $order->order_number ?? 'N/A' }}</td>
+
+                                <!-- Staff -->
+                                <td class="px-3 py-3 text-gray-700 font-medium">{{ optional($order->staff)->name ?? 'Unknown Staff' }}</td>
+
+                                <!-- Products: keep Alpine dropdown per-row -->
+                                <td class="px-3 py-3 text-center" x-data="{ open: false }">
+                                    <button @click="open = !open"
+                                            class="text-yellow-600 hover:underline text-xs font-medium">
+                                        View Products
+                                    </button>
+
+                                    <div x-show="open"
+                                        @click.outside="open = false"
+                                        x-transition
+                                        class="absolute z-20 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg p-3 w-60 text-left">
+                                        @foreach ($order->items as $item)
+                                            <div class="flex justify-between text-sm text-gray-700 py-1 border-b border-gray-100 last:border-none">
+                                                <span>{{ optional($item->product)->name }}</span>
+                                                <span>{{ $item->quantity }}</span>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </td>
+
+                                <!-- Total -->
+                                <td class="px-3 py-3 text-center font-semibold text-gray-800">
+                                    ₦{{ number_format($order->total_amount, 2) }}
+                                </td>
+
+                                <!-- Remitted -->
+                                <td class="px-3 py-3 text-center text-green-600 font-medium">
+                                    ₦{{ number_format($order->amount_remitted ?? 0, 2) }}
+                                </td>
+
+                                <!-- Balance -->
+                                <td class="px-3 py-3 text-center font-medium {{ ($order->total_amount - ($order->amount_remitted ?? 0)) > 0 ? 'text-red-600' : 'text-green-600' }}">
+                                    ₦{{ number_format($order->total_amount - ($order->amount_remitted ?? 0), 2) }}
+                                </td>
+
+                                <!-- Payment -->
+                                <td class="px-3 py-3 text-center">
+                                    <span class="px-2 py-1 rounded-full text-xs font-semibold
+                                        {{ in_array(strtolower($order->payment_method ?? ''), ['cash']) ? 'bg-green-100 text-green-700' : (in_array(strtolower($order->payment_method ?? ''), ['pos']) ? 'bg-blue-100 text-blue-700' : (in_array(strtolower($order->payment_method ?? ''), ['transfer']) ? 'bg-yellow-100 text-yellow-700' : 'bg-gray-100 text-gray-600')) }}">
+                                        {{ $order->payment_method ?? 'N/A' }}
+                                    </span>
+                                </td>
+
+                                <!-- Status -->
+                                <td class="px-3 py-3 text-center">
+                                    <span class="px-2 py-1 rounded-full text-xs font-semibold {{ $order->status === 'completed' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700' }}">
+                                        {{ $order->status ?? 'Pending' }}
+                                    </span>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+
+            {{-- Empty state handled by server-side loop; if none, pagination will show empty --}}
+            @if ($orders->count() === 0)
+                <div class="text-center py-10 text-gray-500">
+                    <i class="fas fa-inbox text-3xl text-gray-300 mb-3"></i>
+                    <p>No orders found</p>
+                </div>
+            @endif
+        </div>
     </div>
 
 

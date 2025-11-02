@@ -20,7 +20,7 @@
         @endif
 
         <!-- Form -->
-        <form wire:submit.prevent="save" class="space-y-6">
+        <form wire:submit.prevent="updateProduct" class="space-y-6">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <!-- Product Name -->
                 <div>

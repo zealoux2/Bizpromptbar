@@ -112,12 +112,12 @@ class ProductDetails extends Component
     {
         $product = Product::find($id);
         if (!$product) {
-            $this->dispatchBrowserEvent('notify', ['type' => 'error', 'message' => 'Product not found.']);
+            $this->dispatch('notify', ['type' => 'error', 'message' => 'Product not found.']);
             return;
         }
 
         $product->delete();
-        $this->dispatchBrowserEvent('notify', ['type' => 'success', 'message' => 'Product deleted.']);
+        $this->dispatch('notify', ['type' => 'success', 'message' => 'Product deleted.']);
         $this->resetPage();
     }
 

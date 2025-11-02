@@ -18,6 +18,7 @@ class Product extends Model
         'quantity',
         'status',
         'image',
+        'popularity',
     ];
 
     public function bar()

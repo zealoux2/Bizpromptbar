@@ -12,6 +12,7 @@ class ProductCategory extends Model
     protected $fillable = [
         'bar_id',
         'name',
+        'description',
     ];
 
     public function bar()

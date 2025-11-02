@@ -52,6 +52,7 @@ class Staff extends Model
 
     public function getStaffLinkAttribute()
     {
-        return 'http://' . $this->bar->subdomain . '.' . env('APP_DOMAIN') . '/staff/' . $this->unique_code;
+        $domain = str_replace(['http://', 'https://'], '', env('APP_DOMAIN'));
+        return "http://{$this->bar->subdomain}/staff/{$this->unique_code}";
     }
 }

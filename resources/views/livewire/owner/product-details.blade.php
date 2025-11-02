@@ -1,6 +1,6 @@
-<div>
+<div >
     <!-- Header Section -->
-    <div class="mt-6 px-6">
+    <div class="mt-6">
         <div class="flex justify-between items-center">
             <div class="flex items-center space-x-3">
                 <div class="p-2 bg-blue-600 rounded-lg shadow-md">
@@ -22,7 +22,7 @@
                 </flux:tooltip>
 
                 <a href="{{ route('dashboard.add-product') }}" wire:navigate>
-                    <button class="py-2.5 px-5 bg-blue-600 text-white rounded-lg shadow hover:bg-blue-700 transition duration-200 flex items-center gap-2 cursor-pointer">
+                    <button class="btn-secondary flex items-center gap-2 cursor-pointer">
                         <i class="fas fa-plus"></i>
                         Add New Product
                     </button>
@@ -44,7 +44,7 @@
     </div>
 
     <!-- Product Overview Card -->
-    <div class="mt-6 px-6">
+    <div class="mt-6">
         <div class="bg-white rounded-xl shadow-soft p-6 border border-gray-100">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4">
                 <div>
@@ -105,7 +105,7 @@
     </div>
 
     <!-- Products Management Section -->
-    <div x-data="{ openAll: false }" class="mt-6 px-6">
+    <div x-data="{ openAll: false }" class="mt-6">
         <div class="bg-white rounded-xl shadow-soft p-6 border border-blue-200 border-b-4">
 
             <!-- Header / Filters -->

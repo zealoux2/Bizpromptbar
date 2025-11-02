@@ -53,6 +53,11 @@ class Bar extends Model
         return $this->hasMany(\App\Models\ProductCategory::class);
     }
 
+    public function staffcategories()
+    {
+        return $this->hasMany(\App\Models\StaffCategory::class);
+    }
+
     /**
      * Return the full domain for this bar using APP_DOMAIN.
      */

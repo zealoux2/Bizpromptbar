@@ -3,6 +3,7 @@
 namespace App\Livewire\Owner;
 
 use App\Models\Staff;
+use App\Models\StaffCategory;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -24,9 +25,12 @@ class StaffManagement extends Component
     public $activeStaff;
     public $inactiveStaff;
     public $staffList;
+    public $staffcategories = [];
 
     public function mount()
     {
+        $bar = Auth::user()->bar;
+        $this->staffcategories = $bar ? $bar->staffcategories()->pluck('name')->toArray() : [];
         $this->loadSummary();
     }
 
@@ -50,12 +54,22 @@ class StaffManagement extends Component
             'role' => 'required|string',
         ]);
 
-        $barId = Auth::user()->bar->id;
+        $bar = Auth::user()->bar;
+        $barId = $bar->id;
 
-        $barSubdomain = Auth::user()->bar->subdomain ?? 'default';
-        $link = "http://{$barSubdomain}/staff/" . uniqid();
+        $staff = Staff::create([
+            'bar_id' => $barId,
+            'name' => $this->name,
+            'email' => $this->email,
+            'phone_number' => $this->phone_number,
+            'role' => $this->role,
+            'assigned_table' => $this->assigned_table,
+            'status' => 'active',
+        ]);
 
-        // ✅ Generate QR code using chillerlan/php-qrcode
+        $link = $staff->staff_link; // uses getStaffLinkAttribute()
+
+        // ✅ Generate QR code
         $options = new QROptions([
             'outputType' => QRCode::OUTPUT_IMAGE_PNG,
             'eccLevel' => QRCode::ECC_H,
@@ -66,32 +80,32 @@ class StaffManagement extends Component
         $qrCode = (new QRCode($options))->render($link);
 
         $qrPath = null;
-
         if ($qrCode) {
             $fileName = uniqid('staff_') . '.png';
-            $path = 'qr-codes/' . $fileName; // store inside storage/app/public/qr-codes
+            $path = 'qr-codes/' . $fileName;
             Storage::disk('public')->put($path, $qrCode);
-            $qrPath = 'storage/' . $path; // public path for browser access
+            $qrPath = 'storage/' . $path;
         }
 
-        // Save staff data
-        Staff::create([
-            'bar_id' => $barId,
-            'name' => $this->name,
-            'email' => $this->email,
-            'phone_number' => $this->phone_number,
-            'role' => $this->role,
-            'assigned_table' => $this->assigned_table,
+        // ✅ Update link and qr_code
+        $staff->update([
             'link' => $link,
             'qr_code' => $qrPath,
-            'status' => 'active',
+        ]);
+
+        StaffCategory::firstOrCreate([
+            'bar_id' => $barId,
+            'name' => $this->role,
         ]);
 
         $this->reset(['name', 'email', 'phone_number', 'role', 'assigned_table']);
         $this->loadSummary();
 
-        session()->flash('success', 'Staff added successfully with QR code.');
+        $this->dispatch('staff-added', [
+            'message' => 'Staff added successfully with QR code.'
+        ]);
     }
+
 
     public function toggleStatus($id)
     {
@@ -100,12 +114,20 @@ class StaffManagement extends Component
             $staff->status = $staff->status === 'active' ? 'inactive' : 'active';
             $staff->save();
             $this->loadSummary();
+
+            // ✅ Dispatch SweetAlert
+            $statusMessage = $staff->status === 'active'
+                ? 'Staff activated successfully!'
+                : 'Staff deactivated successfully!';
+
+            $this->dispatch('status-changed', message: $statusMessage, status: $staff->status);
         }
     }
 
     public function render()
     {
-        return view('livewire.owner.staff-management')
+        return view('livewire.owner.staff-management', [
+            'staffcategories' => $this->staffcategories,])
             ->layout('components.layouts.ownerapp', [
                 'title' => 'Staff Management'
             ]);

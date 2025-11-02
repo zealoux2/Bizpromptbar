@@ -51,6 +51,7 @@ new #[Layout('components.layouts.auth')] class extends Component {
             // Create the bar
             $bar = Bar::create([
                 'name' => $validated['bar_name'],
+                'slug' => $slug,
                 'address' => $validated['bar_address'],
                 'subdomain' => $subdomain,
                 'owner_id' => $user->id,

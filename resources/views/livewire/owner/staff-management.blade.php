@@ -29,21 +29,21 @@
     {{-- ✅ Summary Section --}}
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <!-- Total Staff Card -->
-        <div class="bg-white rounded-xl shadow-soft p-6 border-l-4 border-green-500">
+        <div class="bg-white rounded-xl shadow-soft p-5 border-l-4 border-blue-500">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm font-medium text-gray-500 uppercase tracking-wide">Total Staff</p>
-                    <p class="text-3xl font-bold text-gray-800 mt-2">{{ $totalStaff }}</p>
+                    <p class="text-3xl font-bold text-blue-600 mt-2">{{ $totalStaff }}</p>
                     <p class="text-xs text-gray-400 mt-1">All staff members</p>
                 </div>
                 <div class="p-3 bg-green-50 rounded-xl">
-                    <i class="fas fa-users text-green-600 text-2xl"></i>
+                    <i class="fas fa-users text-sky-600 text-2xl"></i>
                 </div>
             </div>
         </div>
 
         <!-- Active Staff Card -->
-        <div class="bg-white rounded-xl shadow-soft p-6 border-l-4 border-green-500">
+        <div class="bg-white rounded-xl shadow-soft p-5 border-l-4 border-green-500">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm font-medium text-gray-500 uppercase tracking-wide">Active Staff</p>
@@ -57,7 +57,7 @@
         </div>
 
         <!-- Inactive Staff Card -->
-        <div class="bg-white rounded-xl shadow-soft p-6 border-l-4 border-red-500">
+        <div class="bg-white rounded-xl shadow-soft p-5 border-l-4 border-red-500">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm font-medium text-gray-500 uppercase tracking-wide">Inactive Staff</p>
@@ -145,24 +145,25 @@
                                     </div>
                                 </td>
 
-                                <td class="px-6 py-4">
-                                    <div class="flex items-center gap-3">
-                                        <a href="{{ asset($staff->qr_code) }}" target="_blank"
-                                            class="text-green-600 hover:text-green-700 text-sm flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-green-50 transition-colors duration-200">
-                                            <img src="{{ asset($staff->qr_code) }}" alt="QR Code">
+                                <td class="py-4 px-2 flex items-center justify-center">
+                                    <div class="gap-3">
+                                        <a href="{{ asset($staff->qr_code) }}" target="_blank">
+                                            <img src="{{ asset($staff->qr_code) }}" alt="QR Code" class="size-8 rounded object-contain hover:size-10 hover:border hover:border-green-300 mx-auto"/>
                                         </a>
-                                        <button onclick="navigator.clipboard.writeText('{{ $staff->link }}')"
-                                            class="text-gray-600 hover:text-green-600 text-sm flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-50 transition-colors duration-200  cursor-pointer"
-                                            title="Copy link to clipboard">
-                                            <i class="fas fa-link"></i>
-                                            Copy Link
+
+                                        <button 
+                                            onclick="copyLink('{{ $staff->link }}')" 
+                                            class="text-gray-600 hover:text-green-600 text-xs cursor-pointer pt-2"
+                                            title="Copy link to clipboard"
+                                        >
+                                            <i class="fas fa-link"></i> Copy Link
                                         </button>
                                     </div>
                                 </td>
 
                                 <td class="px-6 py-4 text-right">
                                     <button wire:click="toggleStatus({{ $staff->id }})"
-                                        class="px-4 py-2 rounded-lg text-xs font-medium transition-all duration-200 {{ $staff->status === 'active' ? 'bg-red-50 text-red-600 hover:bg-red-100' : 'bg-green-50 text-green-600 hover:bg-green-100' }} flex items-center gap-2">
+                                        class="px-4 py-2 rounded-lg text-xs font-medium transition-all duration-200 {{ $staff->status === 'active' ? 'bg-red-50 text-red-600 hover:bg-red-100' : 'bg-green-50 text-green-600 hover:bg-green-100' }} flex items-center gap-2 cursor-pointer">
                                         <i class="fas {{ $staff->status === 'active' ? 'fa-user-slash' : 'fa-user-check' }}"></i>
                                         {{ $staff->status === 'active' ? 'Deactivate' : 'Activate' }}
                                     </button>
@@ -189,84 +190,184 @@
             x-transition.opacity.duration.300ms
             class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
             <div x-show="openModal"
-                x-transition.scale.duration.300ms
-                class="bg-white rounded-2xl shadow-xl w-full max-w-2xl p-8 relative">
+                x-transition.scale.duration.300ms @click.away="openModal = false"
+                class="bg-white rounded-xl shadow-xl w-full max-w-2xl relative">
 
-                {{-- Close Button --}}
-                <button @click="openModal = false"
-                    class="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
-                    <i class="fas fa-times text-lg"></i>
-                </button>
-
-                {{-- Reuse your form inside modal --}}
-                <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
-                    <i class="fas fa-user-plus text-green-600"></i>
-                    Add New Staff Member
-                </h2>
-
-                <form wire:submit.prevent="addStaff" class="space-y-6">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 text-white rounded-t-xl" style="background-color: var(--mainColor);">
+                    <div class="flex justify-between items-center">
                         <div>
-                            <label class="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
-                                <i class="fas fa-user text-green-600 text-sm"></i> Full Name
-                            </label>
-                            <input type="text" wire:model="name"
-                                class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500">
-                            @error('name') <p class="text-red-500 text-sm mt-2">{{ $message }}</p> @enderror
+                            <h2 class="text-2xl font-bold">Add New Sale</h2>
+                            <p class="text-blue-100 mt-1 text-sm">Complete the form below to record a new sale</p>
                         </div>
 
-                        <div>
-                            <label class="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
-                                <i class="fas fa-envelope text-green-600 text-sm"></i> Email
-                            </label>
-                            <input type="email" wire:model="email"
-                                class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500">
-                            @error('email') <p class="text-red-500 text-sm mt-2">{{ $message }}</p> @enderror
-                        </div>
-
-                        <div>
-                            <label class="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
-                                <i class="fas fa-phone text-green-600 text-sm"></i> Phone
-                            </label>
-                            <input type="text" wire:model="phone_number"
-                                class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500">
-                            @error('phone_number') <p class="text-red-500 text-sm mt-2">{{ $message }}</p> @enderror
-                        </div>
-
-                        <div>
-                            <label class="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
-                                <i class="fas fa-briefcase text-green-600 text-sm"></i> Role
-                            </label>
-                            <input type="text" wire:model="role"
-                                class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500">
-                            @error('role') <p class="text-red-500 text-sm mt-2">{{ $message }}</p> @enderror
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
-                            <i class="fas fa-table text-green-600 text-sm"></i> Assigned Table (Optional)
-                        </label>
-                        <input type="text" wire:model="assigned_table"
-                            class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500">
-                    </div>
-
-                    <div class="flex justify-end pt-4 border-t border-gray-100">
-                        <button type="submit" wire:loading.attr="disabled" class="btn-primary shadow-sm hover:shadow flex items-center gap-2">
-                            
-                            <span wire:loading.remove>
-                                <i class="fas fa-save mr-2"></i>
-                                Save Staff Member
-                            </span>
-                            <span wire:loading>
-                                <i class="fas fa-spinner fa-spin mr-2"></i>
-                                Processing...
-                            </span>
+                        <button @click="openModal = false" class="text-gray-400 hover:text-gray-600">
+                            <i class="fas fa-times text-lg"></i>
                         </button>
                     </div>
-                </form>
+                </div>
+
+                <div class="mt-6 p-5">
+                    <form wire:submit.prevent="addStaff" class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
+                                    <i class="fas fa-user text-green-600 text-sm"></i> Full Name
+                                </label>
+                                <input type="text" wire:model="name"
+                                    class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500">
+                                @error('name') <p class="text-red-500 text-sm mt-2">{{ $message }}</p> @enderror
+                            </div>
+
+                            <div>
+                                <label class="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
+                                    <i class="fas fa-envelope text-green-600 text-sm"></i> Email
+                                </label>
+                                <input type="email" wire:model="email"
+                                    class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500">
+                                @error('email') <p class="text-red-500 text-sm mt-2">{{ $message }}</p> @enderror
+                            </div>
+
+                            <div>
+                                <label class="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
+                                    <i class="fas fa-phone text-green-600 text-sm"></i> Phone
+                                </label>
+                                <input type="text" wire:model="phone_number"
+                                    class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500">
+                                @error('phone_number') <p class="text-red-500 text-sm mt-2">{{ $message }}</p> @enderror
+                            </div>
+
+                            <!-- Category -->
+                            <div x-data="{ showInput: false }">
+                                <label class="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
+                                    <i class="fas fa-folder text-green-600 text-sm"></i>
+                                    Staff Role
+                                </label>
+                                
+                                <div class="flex gap-2">
+                                    <select x-show="!showInput" wire:model="role" 
+                                        class="flex-1 border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200">
+                                        <option value="">Select Staff Role</option>
+                                        @foreach ($staffcategories as $cat)
+                                            <option value="{{ $cat }}">{{ $cat }}</option>
+                                        @endforeach
+                                    </select>
+
+                                    <input x-show="showInput" wire:model="role" type="text" 
+                                        class="flex-1 border border-gray-300 rounded-xl px-4 py-3 text-sm" 
+                                        placeholder="Enter new Staff Role">
+
+                                    <button type="button" @click="showInput = !showInput"
+                                        class="px-4 py-3 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-all duration-200 shadow-sm hover:shadow">
+                                        <i x-show="!showInput" class="fas fa-plus"></i>
+                                        <i x-show="showInput" class="fas fa-times"></i>
+                                    </button>
+                                </div>
+
+                                @error('category') 
+                                    <p class="text-red-500 text-sm mt-2 flex items-center gap-1">
+                                        <i class="fas fa-exclamation-circle"></i>
+                                        {{ $message }}
+                                    </p> 
+                                @enderror
+                            </div>
+                        </div>
+
+
+                        <div class="flex justify-end pt-4 border-t border-gray-100">
+                            <button type="submit" wire:loading.attr="disabled" class="btn-primary shadow-sm hover:shadow flex items-center gap-2">
+                                
+                                <span wire:loading.remove>
+                                    <i class="fas fa-save mr-2"></i>
+                                    Save Staff Member
+                                </span>
+                                <span wire:loading>
+                                    <i class="fas fa-spinner fa-spin mr-2"></i>
+                                    Processing...
+                                </span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
     </div>
+
+    <script>
+        function copyLink(link) {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(link).then(() => {
+                    Swal.fire({
+                        toast: true,
+                        position: 'top-end',
+                        icon: 'success',
+                        title: 'Link copied successfully!',
+                        showConfirmButton: false,
+                        timer: 2000
+                    });
+                }).catch(() => showCopyError());
+            } else {
+                // ✅ Fallback for insecure origins
+                const textArea = document.createElement("textarea");
+                textArea.value = link;
+                document.body.appendChild(textArea);
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    Swal.fire({
+                        toast: true,
+                        position: 'top-end',
+                        icon: 'success',
+                        title: 'Link copied successfully!',
+                        showConfirmButton: false,
+                        timer: 2000
+                    });
+                } catch (err) {
+                    showCopyError();
+                }
+                document.body.removeChild(textArea);
+            }
+        }
+
+        function showCopyError() {
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'error',
+                title: 'Failed to copy link. Check browser permissions.',
+                showConfirmButton: false,
+                timer: 2000
+            });
+        }
+    </script>
+
+    <!-- ✅ SweetAlert Staff Added Notifications -->
+    <script>
+        window.addEventListener('staff-added', event => {
+            Swal.fire({
+                title: 'Success!',
+                text: event.detail.message,
+                icon: 'success',
+                confirmButtonText: 'Okay',
+                confirmButtonColor: '#10B981', // Tailwind green-500
+                backdrop: true
+            });
+        });
+    </script>
+          
+    
+    <!-- ✅ SweetAlert Staff Status Changed Notifications -->
+    <script>
+        window.addEventListener('status-changed', event => {
+            Swal.fire({
+                title: event.detail.status === 'active' ? 'Activated!' : 'Deactivated!',
+                text: event.detail.message,
+                icon: event.detail.status === 'active' ? 'success' : 'warning',
+                confirmButtonColor: '#10B981',
+                timer: 2000,
+                timerProgressBar: true,
+                showConfirmButton: false,
+            });
+        });
+    </script>
 
 </div>
