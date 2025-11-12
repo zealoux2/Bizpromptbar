@@ -75,6 +75,10 @@ class EditProduct extends Component
             'image' => $imagePath,
         ]);
 
+        $this->dispatch('product-updated', [
+            'message' => 'Product updated successfully!'
+        ]);
+
         return redirect()->back()->with('success', 'Product updated successfully!');
     }
 

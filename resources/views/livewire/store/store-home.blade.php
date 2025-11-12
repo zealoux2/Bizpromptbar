@@ -31,7 +31,7 @@
                 <div class="flex justify-between mb-7">
                     <h2 class="text-2xl pt-2 font-bold text-gray-800">Drinks Menu</h2>
                     @if($staff)
-                        <div class="bg-green-50 border border-green-200 text-green-800 px-4 py-2 rounded">
+                        <div class="bg-green-50 border border-green-200 text-green-800 px-4 py-2 rounded-full">
                             {{ $staff->role }} Name :  <strong>{{ $staff->name }}</strong>
                         </div>
                     @endif
@@ -47,175 +47,192 @@
                     <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
                 </div>
                 
-                
-                <div class="flex space-x-4 overflow-x-auto py-5">
-                    <a href="" class="bg-gray-50 rounded-full px-10 py-1.5 font-semibold">
-                        <span>Popular Drinks</span>
-                    </a>
-                    @foreach($categories as $category)
-                        <a href="" class="bg-gray-50 rounded-full px-10 py-1.5 font-semibold">
-                            <span>{{ $category }}</span>
-                        </a>
-                    @endforeach
-                </div>
-                
-                <div 
-                    x-data="{ 
-                        openCategory: null,
-                        cart: [],
-                        cartOpen: false,
 
-                        addToCart(productId, name, price) {
-                            const existing = this.cart.find(item => item.id === productId);
-                            if (existing) {
-                                existing.quantity++;
-                            } else {
-                                this.cart.push({ id: productId, name, price, quantity: 1 });
-                            }
-                        },
-                        increaseCartQuantity(item) { item.quantity++ },
-                        decreaseCartQuantity(item) { if (item.quantity > 1) item.quantity-- },
-                        removeFromCart(item) { this.cart = this.cart.filter(i => i.id !== item.id) },
-                        get cartSubtotal() {
-                            return this.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-                        }
-                    }"
-                >
-                    @foreach ($categories as $category)
-                        <div class="bg-white rounded overflow-hidden mb-6 border">
-                            <!-- Category Header -->
-                            <button 
-                                @click="openCategory = openCategory === '{{ $category }}' ? null : '{{ $category }}'"
-                                class="w-full px-6 py-4 text-left bg-gray-100 text-gray-500 font-semibold flex justify-between items-center"
-                            >
-                                <div class="flex items-center">
-                                    <i class="fas fa-box mr-3"></i>
-                                    <span>{{ $category }}</span>
-                                </div>
-                                <i x-show="openCategory !== '{{ $category }}'" class="fas fa-chevron-down transition-transform duration-300"></i>
-                                <i x-show="openCategory === '{{ $category }}'" class="fas fa-chevron-up transition-transform duration-300"></i>
-                            </button>
+                <div x-data="storeUI()" x-init="init()">
 
-                            <!-- Category Products (Livewire-rendered) -->
-                            <div x-show="openCategory === '{{ $category }}'" x-collapse>
-                                <div class="p-4 grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    @foreach ($products->where('category', $category) as $product)
-                                        <div class="bg-gray-50 rounded-lg border border-gray-200 p-4">
-                                            <div class="flex space-x-4">
-                                                <!-- Product Image -->
-                                                <div class="flex-shrink-0">
-                                                    <img 
-                                                        src="{{ $product->image ? asset('storage/' . $product->image) : '/default-image.jpg' }}" 
-                                                        alt="{{ $product->name }}" 
-                                                        class="w-20 h-20 object-cover rounded-lg"
-                                                    >
-                                                </div>
+                    <div class="flex space-x-3 overflow-x-auto py-4">
 
-                                                <!-- Product Info -->
-                                                <div class="flex-grow">
-                                                    <h3 class="font-semibold text-gray-800">{{ $product->name }}</h3>
-                                                    <span class="text-lg font-semibold text-indigo-700">₦{{ number_format($product->price, 2) }}</span>
-
-                                                    <div class="flex justify-between items-center mt-3">
-                                                        <input 
-                                                            type="number" 
-                                                            x-model.number="qty_{{ $product->id }}" 
-                                                            min="1" 
-                                                            placeholder="Qty" 
-                                                            class="w-16 text-center border border-gray-300 rounded py-1"
-                                                        >
-                                                    </div>
-
-                                                    <button 
-                                                        @click="addToCart({{ $product->id }}, '{{ $product->name }}', {{ $product->price }})"
-                                                        class="w-full mt-3 bg-gray-400 text-white py-2 rounded-lg font-medium hover:bg-gray-500 transition-all duration-300 shadow-md"
-                                                    >
-                                                        Add to Cart
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-
-
-            </div>
-
-            <!-- Cart Sidebar -->
-            <div x-show="cartOpen" x-transition:enter="slide-enter-active" x-transition:leave="slide-leave-active" class="lg:col-span-1">
-                <div class="bg-white rounded-xl shadow-lg p-6 sticky top-24">
-                    <div class="flex justify-between items-center mb-6">
-                        <h2 class="text-xl font-bold text-gray-800">Your Order</h2>
-                        <button @click="cartOpen = false" class="text-gray-500 hover:text-gray-700">
-                            <i class="fas fa-times text-xl"></i>
+                        <!-- Popular -->
+                        <button 
+                            @click="setCategory('Popular Drinks')"
+                            :class="buttonClass('Popular Drinks')"
+                            class="flex items-center space-x-2 rounded-full px-3 py-2 font-medium border flex-shrink-0 whitespace-nowrap transition">
+                            <img src="/images/winesvg.png" class="w-5" alt="">
+                            <span>Popular Drinks</span>
                         </button>
+
+                        <!-- Other Categories -->
+                        @foreach($categories as $category)
+                            <button @click="setCategory('{{ $category }}')" :class="buttonClass('{{ $category }}')"
+                                class="flex items-center space-x-2 rounded-full px-3 py-2 border font-medium flex-shrink-0 whitespace-nowrap transition">
+
+                                <!-- ✅ Auto Category Icon -->
+                                <img src="/images/winesvg.png" class="w-5" alt="">
+                                <span>{{ $category }}</span>
+                            </button>
+                        @endforeach
+
                     </div>
 
-                    <!-- Cart Items -->
-                    <div class="space-y-4 max-h-96 overflow-y-auto pr-2">
-                        <template x-for="item in cart" :key="item.id">
-                            <div class="flex justify-between items-center border-b border-gray-200 pb-4">
-                                <div>
-                                    <h3 class="font-medium text-gray-800" x-text="item.name"></h3>
-                                    <div class="flex items-center space-x-2 mt-1">
-                                        <button @click="decreaseCartQuantity(item)" class="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center hover:bg-gray-300 transition-colors">
-                                            <i class="fas fa-minus text-xs text-gray-700"></i>
-                                        </button>
-                                        <span x-text="item.quantity" class="text-gray-600"></span>
-                                        <button @click="increaseCartQuantity(item)" class="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center hover:bg-gray-300 transition-colors">
-                                            <i class="fas fa-plus text-xs text-gray-700"></i>
-                                        </button>
+                    <!-- ✅ Product Grid -->
+                    <div class="grid grid-cols-2 gap-y-7 gap-x-4 mt-4">
+                        <template x-for="product in filteredProducts" :key="product.id">
+                            <div x-show="true"
+                                x-transition:enter="transition ease-out duration-300"
+                                x-transition:enter-start="opacity-0 -translate-y-2"
+                                x-transition:enter-end="opacity-100 translate-y-0"
+                                x-transition:leave="transition ease-in duration-200"
+                                x-transition:leave-start="opacity-100 translate-y-0"
+                                x-transition:leave-end="opacity-0 -translate-y-2" class="rounded-xl bg-white border relative overflow-hidden">
+
+                                <!-- Product Image -->
+                                <img :src="'/storage/' + product.image" class="w-full h-40 object-cover rounded-lg" />
+
+                                <div class="p-3 space-y-3">
+
+                                    <h3 class="font-semibold text-sm mt-2 line-clamp-1" x-text="product.name"></h3>
+                                    <p class="text-gray-600 text-xs line-clamp-1" x-text="product.description"></p>
+
+                                    <!-- Price + Quantity Controls -->
+                                    <div class="md:flex justify-between items-center space-y-3">
+                                        <span class="font-bold text-lg" x-text="'₦' + product.price"></span>
+
+                                        <div class="flex items-center space-x-2">
+                                            <button @click="decreaseQty(product.id)"
+                                                class="bg-gray-200 rounded-full w-6 h-6 flex justify-center items-center text-black">−</button>
+
+                                            <span class="text-sm w-5 text-center font-semibold" x-text="qty[product.id]"></span>
+
+                                            <button @click="increaseQty(product.id)"
+                                                class="bg-black rounded-full w-6 h-6 flex justify-center items-center text-white">+</button>
+                                        </div>
                                     </div>
-                                </div>
-                                <div class="text-right">
-                                    <p class="font-medium text-gray-800" x-text="'$' + (item.price * item.quantity).toFixed(2)"></p>
-                                    <button @click="removeFromCart(item)" class="text-red-500 hover:text-red-700 text-sm mt-1">
-                                        <i class="fas fa-trash"></i> Remove
+
+                                    <!-- Add to Cart Button -->
+                                    <button @click="addToCart(product)"
+                                        class="mt-3 w-full bg-black text-white py-3 rounded-xl font-semibold text-sm hover:opacity-80 transition">
+                                        Add to Cart
                                     </button>
                                 </div>
                             </div>
                         </template>
-                        <div x-show="cart.length === 0" class="text-center py-8 text-gray-500">
-                            <i class="fas fa-shopping-cart text-4xl mb-3"></i>
-                            <p>Your cart is empty</p>
-                        </div>
                     </div>
 
-                    <!-- Cart Total -->
-                    <div class="mt-6 pt-4 border-t border-gray-200">
-                        <div class="flex justify-between mb-2">
-                            <span class="text-gray-600">Subtotal</span>
-                            <span class="font-medium" x-text="'$' + cartSubtotal.toFixed(2)"></span>
+                    <!-- ✅ Cart Sidebar / Drawer -->
+                    <div class="fixed top-16 right-0 h-full w-80 bg-white shadow-lg px-4 py-7 overflow-y-auto transform transition-transform duration-300"
+                        :class="cartOpen ? 'translate-x-0' : 'translate-x-full'">
+
+                        <h2 class="font-bold text-lg mb-4">Your Cart</h2>
+
+                        <template x-for="item in cart" :key="item.product_id">
+                            <div class="flex justify-between items-center mb-3 border-b pb-2">
+                                <div>
+                                    <p class="font-semibold text-sm" x-text="item.name"></p>
+                                    <p class="text-gray-500 text-xs" x-text="'₦' + item.price + ' × ' + item.qty"></p>
+                                </div>
+                                
+                                <p class="font-bold" x-text="'₦' + item.total"></p>
+                            </div>
+                        </template>
+
+                        <div class="mt-4 font-bold text-lg flex justify-between">
+                            <span>Total:</span>
+                            <span x-text="'₦' + cartTotal()"></span>
                         </div>
-                        <div class="flex justify-between mb-2">
-                            <span class="text-gray-600">Tax (10%)</span>
-                            <span class="font-medium" x-text="'$' + (cartSubtotal * 0.1).toFixed(2)"></span>
-                        </div>
-                        <div class="flex justify-between mb-4">
-                            <span class="text-gray-600">Service Fee</span>
-                            <span class="font-medium">$2.00</span>
-                        </div>
-                        <div class="flex justify-between text-lg font-bold">
-                            <span>Total</span>
-                            <span x-text="'$' + (cartSubtotal + (cartSubtotal * 0.1) + 2).toFixed(2)"></span>
-                        </div>
+
+                        <button @click="submitCart()"
+                                class="mt-4 w-full bg-black text-white py-2 rounded-lg font-semibold hover:opacity-80 transition">
+                            Checkout
+                        </button>
                     </div>
 
-                    <!-- Order Button -->
-                    <button 
-                        @click="makeOrder" 
-                        :disabled="cart.length === 0"
-                        :class="{'bg-gray-400 cursor-not-allowed': cart.length === 0, 'bg-gradient-to-r from-purple-600 to-indigo-700 hover:from-purple-700 hover:to-indigo-800': cart.length > 0}"
-                        class="w-full mt-6 text-white py-3 rounded-lg font-bold transition-all duration-300 shadow-md flex items-center justify-center"
-                    >
-                        <i class="fas fa-paper-plane mr-2"></i>
-                        Make Order
+                    <!-- Toggle Cart Button -->
+                    <button @click="cartOpen = !cartOpen"
+                            class="fixed bottom-4 right-4 bg-black text-white p-3 rounded-full shadow-lg z-50">
+                        Cart (<span x-text="cart.length"></span>)
                     </button>
+
                 </div>
+
+                <script>
+                    function storeUI() {
+                        return {
+                            activeCategory: 'Popular Drinks',
+                            products: @js($products),
+                            popularProducts: @js($popularProducts),
+                            filteredProducts: [],
+                            qty: {},
+                            cart: [],
+                            cartOpen: false,
+
+                            init() {
+                                // Initialize quantity
+                                [...this.products].forEach(p => this.qty[p.id] = 1);
+
+                                this.filteredProducts = this.popularProducts.length ? this.popularProducts : [];
+                            },
+
+                            setCategory(cat) {
+                                this.activeCategory = cat;
+                                if (cat === 'Popular Drinks') {
+                                    this.filteredProducts = this.popularProducts.length ? this.popularProducts : this.products;
+                                } else {
+                                    this.filteredProducts = this.products.filter(p => p.category === cat);
+                                }
+                            },
+
+                            buttonClass(cat) {
+                                return this.activeCategory === cat
+                                    ? 'text-gray-700 bg-white shadow-md boder-0'
+                                    : 'text-gray-800 border-gray-300 hover:border-black';
+                            },
+
+                            increaseQty(id) {
+                                this.qty[id]++;
+                            },
+
+                            decreaseQty(id) {
+                                if (this.qty[id] > 1) this.qty[id]--;
+                            },
+
+                            addToCart(product) {
+                                const existing = this.cart.find(i => i.product_id === product.id);
+                                const quantity = this.qty[product.id];
+
+                                const totalPrice = product.price * quantity;
+
+                                if (existing) {
+                                    existing.qty += quantity;
+                                    existing.total += totalPrice;
+                                } else {
+                                    this.cart.push({
+                                        product_id: product.id,
+                                        name: product.name,
+                                        price: product.price,
+                                        qty: quantity,
+                                        total: totalPrice
+                                    });
+                                }
+
+                                // Reset quantity to 1
+                                this.qty[product.id] = 1;
+
+                                // Open cart automatically on mobile
+                                this.cartOpen = false;
+                            },
+
+                            cartTotal() {
+                                return this.cart.reduce((sum, item) => sum + item.total, 0);
+                            },
+
+                            submitCart() {
+                                // Here you can call Livewire method later
+                                $wire.submitCart(this.cart);
+                            }
+                        }
+                    }
+                </script>
+
             </div>
         </div>
     </main>

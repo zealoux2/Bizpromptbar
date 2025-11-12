@@ -13,57 +13,53 @@ class StoreHome extends Component
     public $bar;
     public $staff;
     public $categories;
-    public $products;
-    public $popularProduct;
 
-    public function mount(Request $request, $id = null)
+    public $products; // ✅ All products
+    public $popularProducts; // ✅ Popular only
+    public $filteredProducts; // ✅ What is displayed right now
+
+    public $activeCategory = 'Popular Drinks';
+
+    public function mount(Request $request)
     {
         $subdomain = $request->route('barSubdomain');
-
-        $this->bar = Bar::where('slug', $subdomain)->first();
-
-        if (!$this->bar) {
-            abort(404, 'Bar not found.');
-        }
+        $this->bar = Bar::where('slug', $subdomain)->firstOrFail();
 
         if (strtolower($this->bar->bar_status) !== 'active') {
             abort(403, 'This store is currently inactive.');
         }
 
-        
         if ($request->route('id')) {
             $staffCode = strtoupper($request->route('id'));
-
             $this->staff = $this->bar->staff()
                 ->whereRaw('UPPER(unique_code) = ?', [$staffCode])
                 ->whereIn('status', ['active', 'Active', 1])
-                ->first();
-
-            if (!$this->staff) {
-                abort(403, 'This staff account is inactive or invalid.');
-            }
+                ->firstOrFail();
         }
 
         $this->products = Product::where('bar_id', $this->bar->id)
             ->where('status', 'available')
             ->get();
 
-        $this->popularProduct = Product::where('bar_id', $this->bar->id)
-            ->where('status', 'available')
-            ->where('popularity', 'high')
-            ->get();
+        $this->popularProducts = $this->products->where('popularity', 'high');
 
         $this->categories = $this->products->pluck('category')->unique()->values();
 
+        $this->filteredProducts = $this->popularProducts;
+    }
+
+    public function setCategory($category)
+    {
+        $this->activeCategory = $category;
+
+        $this->filteredProducts = ($category === 'Popular Drinks')
+            ? $this->popularProducts
+            : $this->products->where('category', $category);
     }
 
     public function render()
     {
-        return view('livewire.store.store-home', [
-            'bar' => $this->bar,
-            'staff' => $this->staff,
-            'categories' => $this->categories,
-            'popularProducts' => $this->popularProduct,
-        ])->layout('components.layouts.storeapp');
+        return view('livewire.store.store-home')
+            ->layout('components.layouts.storeapp');
     }
 }

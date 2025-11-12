@@ -161,15 +161,15 @@
                         x-data="{ 
                             imagePreview: '{{ $existingImage ? asset('storage/' . $existingImage) : '' }}',
                             isDragging: false,
-                            handleFileSelect(event) {
+                            handleFile(event) {
                                 const file = event.target.files[0] || event.dataTransfer.files[0];
                                 if (file && file.type.startsWith('image/')) {
                                     const reader = new FileReader();
-                                    reader.onload = (e) => {
-                                        this.imagePreview = e.target.result;
-                                        @this.set('image', file);
-                                    };
+                                    reader.onload = e => this.imagePreview = e.target.result;
                                     reader.readAsDataURL(file);
+
+                                    // Assign file to hidden Livewire input
+                                    this.$refs.fileInput.files = event.target.files || event.dataTransfer.files;
                                 }
                             },
                             handleDragOver(event) {
@@ -183,11 +183,11 @@
                             handleDrop(event) {
                                 event.preventDefault();
                                 this.isDragging = false;
-                                this.handleFileSelect(event);
+                                this.handleFile(event);
                             },
                             removeImage() {
                                 this.imagePreview = null;
-                                @this.set('image', null);
+                                this.$refs.fileInput.value = null;
                             }
                         }" 
                         @dragover="handleDragOver"
@@ -196,6 +196,8 @@
                         class="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center transition-all duration-200 hover:border-green-400"
                         :class="{ 'border-green-400 bg-green-50': isDragging }"
                     >
+                        <!-- Hidden Livewire file input -->
+                        <input type="file" wire:model="image" accept="image/*" class="hidden" x-ref="fileInput" @change="handleFile($event)">
 
                         <!-- Default Upload -->
                         <div x-show="!imagePreview" class="space-y-3">
@@ -204,15 +206,14 @@
                                 <p class="text-sm font-medium text-gray-700">Upload product image</p>
                                 <p class="text-xs text-gray-500 mt-1">PNG, JPG, WEBP up to 5MB</p>
                             </div>
-                            <input type="file" @change="handleFileSelect" accept="image/*" class="hidden" id="fileInput">
-                            <button type="button" onclick="document.getElementById('fileInput').click()" 
+                            <button type="button" @click="$refs.fileInput.click()" 
                                 class="bg-green-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-green-700 transition-all duration-200">
                                 Choose File
                             </button>
                             <p class="text-xs text-gray-500">or drag and drop</p>
                         </div>
 
-                        <!-- Image Preview (with existing image if any) -->
+                        <!-- Image Preview -->
                         <div x-show="imagePreview" class="space-y-3">
                             <div class="relative inline-block">
                                 <img :src="imagePreview" alt="Preview" class="w-32 h-32 object-cover rounded-lg shadow-sm mx-auto">
@@ -222,7 +223,7 @@
                                 </button>
                             </div>
                             <p class="text-sm text-gray-600">Current Image Preview</p>
-                            <button type="button" onclick="document.getElementById('fileInput').click()" 
+                            <button type="button" @click="$refs.fileInput.click()" 
                                 class="text-green-600 text-sm hover:text-green-700 transition-colors">
                                 Change Image
                             </button>
@@ -262,6 +263,7 @@
             </div>
 
 
+
             <!-- Submit Button -->
             <div class="flex justify-end pt-6 border-t border-gray-100">
                 <button type="submit" wire:loading.attr="disabled" class="btn-primary shadow-sm hover:shadow flex items-center gap-2">
@@ -279,3 +281,23 @@
         </form>
     </div>
 </div>
+
+
+<!-- ✅ SweetAlert Staff Added Notifications -->
+<script>
+    window.addEventListener('product-updated', event => {
+        Swal.fire({
+            title: 'Success!',
+            text: event.detail.message,
+            icon: 'success',
+            confirmButtonText: 'Okay',
+            confirmButtonColor: '#10B981',
+            backdrop: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Redirect to a new page
+                window.location.href = '/product_details';
+            }
+        });
+    });
+</script>

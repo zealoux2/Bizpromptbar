@@ -6,7 +6,7 @@
     <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
     <script src="https://kit.fontawesome.com/d6e23de10c.js" crossorigin="anonymous"></script>
-    <link href="https://fonts.googleapis.com/css?family=Abel" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Afacad" rel="stylesheet">
 
     
 
@@ -104,7 +104,7 @@
     </style>
 
 </head>
-<body class="bg-white min-h-screen flex flex-col" style="font-family: 'Abel', sans-serif;">
+<body class="bg-white min-h-screen flex flex-col" style="font-family: 'Afacad', sans-serif;">
 
 
     {{ $slot }}

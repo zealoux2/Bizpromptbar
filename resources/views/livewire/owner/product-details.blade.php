@@ -302,6 +302,7 @@
                                             </div>
                                         </td>
                                     </tr>
+                                
                                 @empty
                                     <tr>
                                         <td colspan="9" class="p-8 text-center">
