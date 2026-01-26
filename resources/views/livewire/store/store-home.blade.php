@@ -14,12 +14,11 @@
                 <h1 class="text-2xl font-bold">{{ $bar->name }}</h1>
             </div>
             
-            <div class="flex items-center space-x-4">
-                <button @click="cartOpen = !cartOpen" class="relative bg-white text-indigo-700 px-4 py-2 rounded-lg font-medium hover:bg-indigo-50 transition-all duration-300 shadow-md">
-                    <i class="fas fa-shopping-cart mr-2"></i>Cart
-                    <span x-show="cartCount > 0" x-text="cartCount" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-6 w-6 flex items-center justify-center"></span>
-                </button>
-            </div>
+            @if($staff)
+                <div class="md:bg-gray-50 border border-green-200 md:text-green-800 text-gray-50 md:text-base text-sm px-4 py-2 rounded-full">
+                   <strong class="">{{ $staff->name }}</strong>  ({{ $staff->role }})
+                </div>
+            @endif
         </div>
     </header>
 
@@ -30,25 +29,19 @@
             <div class="lg:col-span-2 space-y-6">
                 <div class="flex justify-between mb-7">
                     <h2 class="text-2xl pt-2 font-bold text-gray-800">Drinks Menu</h2>
-                    @if($staff)
-                        <div class="bg-green-50 border border-green-200 text-green-800 px-4 py-2 rounded-full">
-                            {{ $staff->role }} Name :  <strong>{{ $staff->name }}</strong>
-                        </div>
-                    @endif
                 </div>
 
-                <!-- Searchbar -->
-                <div class="relative flex-1 w-full sm:w-auto">
-                    <input type="text"
-                        x-model="search"
-                        wire:model.live="search"
-                        placeholder="Search staff or order number..."
-                        class="w-full pl-10 pr-4 py-4 border border-gray-300 rounded-xl focus:ring-2 focus:ring-yellow-500 focus:border-yellow-500 text-sm transition-all duration-200">
-                    <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
-                </div>
-                
 
                 <div x-data="storeUI()" x-init="init()">
+
+                    <!-- Searchbar -->
+                    <div class="relative flex-1 w-full sm:w-auto">
+                        <input type="text"
+                            x-model="search"
+                            placeholder="Search for drinks..."
+                            class="w-full pl-10 pr-4 py-4 border border-gray-300 rounded-xl focus:ring-2 focus:ring-yellow-500 focus:border-yellow-500 text-sm transition-all duration-200">
+                        <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    </div>
 
                     <div class="flex space-x-3 overflow-x-auto py-4">
 
@@ -119,19 +112,44 @@
                     </div>
 
                     <!-- ✅ Cart Sidebar / Drawer -->
-                    <div class="fixed top-16 right-0 h-full w-80 bg-white shadow-lg px-4 py-7 overflow-y-auto transform transition-transform duration-300"
-                        :class="cartOpen ? 'translate-x-0' : 'translate-x-full'">
+                    <div class="fixed top-16 right-0 pb-24 h-full w-80 bg-white shadow-lg px-4 py-7 overflow-y-auto transform transition-transform duration-300" :class="cartOpen ? 'translate-x-0' : 'translate-x-full'">
 
-                        <h2 class="font-bold text-lg mb-4">Your Cart</h2>
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="font-bold text-lg">Your Cart</h2>
+
+                            <button @click="clearCart()" class="px-4 bg-red-500 text-white py-2 rounded-lg font-semibold hover:bg-red-600 transition">
+                                Clear Cart
+                            </button>
+                        </div>
 
                         <template x-for="item in cart" :key="item.product_id">
                             <div class="flex justify-between items-center mb-3 border-b pb-2">
+
                                 <div>
                                     <p class="font-semibold text-sm" x-text="item.name"></p>
                                     <p class="text-gray-500 text-xs" x-text="'₦' + item.price + ' × ' + item.qty"></p>
+
+                                    <!-- INCREASE / DECREASE -->
+                                    <div class="flex items-center gap-3 mt-2">
+                                        <button @click="decreaseCartQty(item.product_id)"
+                                            class="h-6 w-6 bg-gray-200 rounded-full hover:bg-gray-300 flex items-center justify-center"><i class="fa-solid fa-minus text-xs"></i></button>
+
+                                        <span x-text="item.qty"></span>
+
+                                        <button @click="increaseCartQty(item.product_id)"
+                                            class="h-6 w-6 text-white bg-gray-800 rounded-full hover:bg-gray-600 flex items-center justify-center"><i class="fa-solid fa-plus text-xs"></i></button>
+                                    </div>
                                 </div>
-                                
-                                <p class="font-bold" x-text="'₦' + item.total"></p>
+
+                                <div class="text-right">
+                                    <p class="font-bold" x-text="'₦' + item.total"></p>
+
+                                    <!-- DELETE BUTTON -->
+                                    <button @click="removeFromCart(item.product_id)"
+                                            class="text-red-500 text-sm hover:underline mt-2">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
                             </div>
                         </template>
 
@@ -145,6 +163,7 @@
                             Checkout
                         </button>
                     </div>
+
 
                     <!-- Toggle Cart Button -->
                     <button @click="cartOpen = !cartOpen"
@@ -160,45 +179,50 @@
                             activeCategory: 'Popular Drinks',
                             products: @js($products),
                             popularProducts: @js($popularProducts),
-                            filteredProducts: [],
                             qty: {},
                             cart: [],
                             cartOpen: false,
+                            search: '',
 
                             init() {
-                                // Initialize quantity
                                 [...this.products].forEach(p => this.qty[p.id] = 1);
-
-                                this.filteredProducts = this.popularProducts.length ? this.popularProducts : [];
                             },
+
+                            get filteredProducts() {
+
+                                if (this.search.trim() !== '') {
+                                    const term = this.search.toLowerCase();
+
+                                    return this.products.filter(p =>
+                                        p.name.toLowerCase().includes(term) ||
+                                        (p.description && p.description.toLowerCase().includes(term))
+                                    );
+                                }
+
+                                if (this.activeCategory === 'Popular Drinks') {
+                                    return this.popularProducts;
+                                }
+
+                                return this.products.filter(p => p.category === this.activeCategory);
+                            },
+
 
                             setCategory(cat) {
                                 this.activeCategory = cat;
-                                if (cat === 'Popular Drinks') {
-                                    this.filteredProducts = this.popularProducts.length ? this.popularProducts : this.products;
-                                } else {
-                                    this.filteredProducts = this.products.filter(p => p.category === cat);
-                                }
                             },
 
                             buttonClass(cat) {
                                 return this.activeCategory === cat
-                                    ? 'text-gray-700 bg-white shadow-md boder-0'
+                                    ? 'text-gray-700 bg-white shadow-md border-0'
                                     : 'text-gray-800 border-gray-300 hover:border-black';
                             },
 
-                            increaseQty(id) {
-                                this.qty[id]++;
-                            },
-
-                            decreaseQty(id) {
-                                if (this.qty[id] > 1) this.qty[id]--;
-                            },
+                            increaseQty(id) { this.qty[id]++; },
+                            decreaseQty(id) { if (this.qty[id] > 1) this.qty[id]--; },
 
                             addToCart(product) {
                                 const existing = this.cart.find(i => i.product_id === product.id);
                                 const quantity = this.qty[product.id];
-
                                 const totalPrice = product.price * quantity;
 
                                 if (existing) {
@@ -214,19 +238,71 @@
                                     });
                                 }
 
-                                // Reset quantity to 1
                                 this.qty[product.id] = 1;
-
-                                // Open cart automatically on mobile
                                 this.cartOpen = false;
+
+                                Swal.fire({
+                                    toast: true,
+                                    position: 'top-end',
+                                    icon: 'success',
+                                    title: `${quantity} ${product.name} added to cart`,
+                                    showConfirmButton: false,
+                                    timer: 2000,
+                                    timerProgressBar: true,
+                                    background: '#10B981',
+                                    color: '#fff'
+                                });
                             },
 
                             cartTotal() {
                                 return this.cart.reduce((sum, item) => sum + item.total, 0);
                             },
 
+                            removeFromCart(id) {
+                                this.cart = this.cart.filter(item => item.product_id !== id);
+                            },
+
+                            increaseCartQty(id) {
+                                const item = this.cart.find(i => i.product_id === id);
+                                if (item) {
+                                    item.qty++;
+                                    item.total = item.qty * item.price;
+                                }
+                            },
+
+                            decreaseCartQty(id) {
+                                const item = this.cart.find(i => i.product_id === id);
+                                if (item && item.qty > 1) {
+                                    item.qty--;
+                                    item.total = item.qty * item.price;
+                                }
+                            },
+
+                            clearCart() {
+                                Swal.fire({
+                                title: "Are you sure?",
+                                text: "You won't be able to revert this!",
+                                icon: "warning",
+                                showCancelButton: true,
+                                confirmButtonColor: "#3085d6",
+                                cancelButtonColor: "#d33",
+                                confirmButtonText: "Yes, clear cart!"
+                                }).then((result) => {
+                                if (result.isConfirmed) {
+                                    Swal.fire({
+                                    title: "Cleaed!",
+                                    text: "Your cart has been cleared.",
+                                    icon: "success"
+                                    });
+                                    this.cart = [];
+                                    this.cartOpen = false;
+                                }
+                                });
+                                
+                                this.cartOpen = true;
+                            },
+
                             submitCart() {
-                                // Here you can call Livewire method later
                                 $wire.submitCart(this.cart);
                             }
                         }

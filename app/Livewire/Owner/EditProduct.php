@@ -13,7 +13,7 @@ class EditProduct extends Component
     use WithFileUploads;
 
     public $product;
-    public $name, $category, $price, $cost_price, $quantity, $status, $image;
+    public $name, $category, $price, $cost_price, $popularity, $quantity, $status, $image;
     public $categories = [];
     public $existingImage;
 
@@ -29,6 +29,7 @@ class EditProduct extends Component
         $this->category = $this->product->category;
         $this->price = $this->product->price;
         $this->cost_price = $this->product->cost_price;
+        $this->popularity = $this->product->popularity;
         $this->quantity = $this->product->quantity;
         $this->status = $this->product->status;
         $this->existingImage = $this->product->image;
@@ -70,6 +71,7 @@ class EditProduct extends Component
             'category' => $this->category,
             'price' => $this->price,
             'cost_price' => $this->cost_price,
+            'popularity' => $this->popularity,
             'quantity' => $this->quantity,
             'status' => $this->status,
             'image' => $imagePath,

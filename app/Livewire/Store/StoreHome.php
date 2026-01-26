@@ -14,9 +14,9 @@ class StoreHome extends Component
     public $staff;
     public $categories;
 
-    public $products; // ✅ All products
-    public $popularProducts; // ✅ Popular only
-    public $filteredProducts; // ✅ What is displayed right now
+    public $products;
+    public $popularProducts;
+    public $filteredProducts;
 
     public $activeCategory = 'Popular Drinks';
 

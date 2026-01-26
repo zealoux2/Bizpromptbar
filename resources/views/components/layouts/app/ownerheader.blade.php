@@ -119,39 +119,34 @@
 
                     <!-- Navigation -->
                     <nav class="flex-1 overflow-y-auto text-sm">
-                        <a href="/dashboard" class="flex items-center px-4 py-2.5 rounded-lg text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 hover:border-l-2 hover:border-indigo-500 transition-all group">
+                        <a href="/dashboard" class="flex items-center px-4 py-2.5 rounded-lg text-gray-700 hover:bg-indigo-50 hover:text-[var(--mainColor)] hover:border-l-2 hover:border-[var(--secColor)] transition-all group">
                             <i class="fas fa-home"></i>
                             <span class="ml-3 font-medium">Dashboard</span>
                         </a>
 
-                        <a href="/websitepage" class="flex items-center px-4 py-2.5 rounded-lg text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 hover:border-l-2 hover:border-indigo-500 transition-all group" wire:navigate>
-                            <i class="fas fa-globe"></i>
-                            <span class="ml-3 font-medium">Website Page</span>
+                        <a href="/websitepage" class="flex items-center px-4 py-2.5 rounded-lg text-gray-700 hover:bg-indigo-50 hover:text-[var(--mainColor)] hover:border-l-2 hover:border-[var(--secColor)] transition-all group" wire:navigate>
+                            <img src="/images/icons/barsetting.png" alt="" class="size-4">
+                            <span class="ml-3 font-medium">Bar Profile / Settings</span>
                         </a>
 
-                        <a href="/product_details" class="flex items-center px-4 py-2.5 rounded-lg text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 transition-all group" wire:navigate>
-                            <i class="fas fa-shopping-cart"></i>
-                            <span class="ml-3 font-medium">Product Details</span>
+                        <a href="/product_details" class="flex items-center px-4 py-2.5 rounded-lg text-gray-700 hover:bg-indigo-50 hover:text-[var(--mainColor)] hover:border-l-2 hover:border-[var(--secColor)] transition-all group" >
+                            <img src="/images/icons/beer.png" alt="" class="size-4">
+                            <span class="ml-3 font-medium">Product Management</span>
                         </a>
                         
-                        <a href="/category_management" class="flex items-center px-4 py-2.5 rounded-lg text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 transition-all group" wire:navigate>
-                            <i class="fas fa-shopping-cart"></i>
-                            <span class="ml-3 font-medium">Product Category</span>
-                        </a>
-                        
-                        <a href="/staff_management" class="flex items-center px-4 py-2.5 rounded-lg text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 transition-all group" wire:navigate>
-                            <i class="fas fa-shopping-cart"></i>
+                        <a href="/staff_management" class="flex items-center px-4 py-2.5 rounded-lg text-gray-700 hover:bg-indigo-50 hover:text-[var(--mainColor)] hover:border-l-2 hover:border-[var(--secColor)] transition-all group" wire:navigate>
+                            <img src="/images/icons/staff.png" alt="" class="size-6">
                             <span class="ml-3 font-medium">Staff Management</span>
                         </a>
                         
-                        <a href="/stock_keeper" class="flex items-center px-4 py-2.5 rounded-lg text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 transition-all group" wire:navigate>
-                            <i class="fas fa-shopping-cart"></i>
-                            <span class="ml-3 font-medium">Daily Staff Record </span>
+                        <a href="/qrcode_management" class="flex items-center px-4 py-2.5 rounded-lg text-gray-700 hover:bg-indigo-50 hover:text-[var(--mainColor)] hover:border-l-2 hover:border-[var(--secColor)] transition-all group" wire:navigate>
+                            <img src="/images/icons/qrcode.png" alt="" class="size-5">
+                            <span class="ml-3 font-medium">QR Code Management</span>
                         </a>
                         
-                        <a href="/stock_record" class="flex items-center px-4 py-2.5 rounded-lg text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 transition-all group" wire:navigate>
+                        <a href="/stock_record" class="flex items-center px-4 py-2.5 rounded-lg text-gray-700 hover:bg-indigo-50 hover:text-[var(--mainColor)] hover:border-l-2 hover:border-[var(--secColor)] transition-all group" wire:navigate>
                             <i class="fas fa-shopping-cart"></i>
-                            <span class="ml-3 font-medium">Total Stock Record</span>
+                            <span class="ml-3 font-medium">Order Management</span>
                         </a>
                         
                     </nav>

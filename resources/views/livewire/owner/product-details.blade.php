@@ -1,9 +1,9 @@
 <div >
     <!-- Header Section -->
     <div class="mt-6">
-        <div class="flex justify-between items-center">
+        <div class="md:flex justify-between items-center">
             <div class="flex items-center space-x-3">
-                <div class="p-2 bg-blue-600 rounded-lg shadow-md">
+                <div class="p-2 bg-[var(--mainColor)] rounded-lg shadow-md">
                     <i class="fas fa-box text-white text-lg"></i>
                 </div>
                 <div>
@@ -16,30 +16,19 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-4">
+            <div class="flex items-center gap-4 mt-5 md:mt-0">
                 <flux:tooltip content="You can create, edit and delete products from this section." position="right" class="hidden md:block">
                     <flux:button icon="information-circle" icon:variant="outline" />
                 </flux:tooltip>
 
-                <a href="{{ route('dashboard.add-product') }}" wire:navigate>
-                    <button class="btn-secondary flex items-center gap-2 cursor-pointer">
+                <a href="{{ route('dashboard.add-product') }}">
+                    <button class="btn-primary flex items-center gap-2 cursor-pointer">
                         <i class="fas fa-plus"></i>
                         Add New Product
                     </button>
                 </a>
             </div>
 
-            <flux:heading class="flex items-center gap-2 md:hidden">
-                <flux:tooltip toggleable>
-                    <flux:button icon="information-circle" size="sm" variant="ghost" />
-
-                    <flux:tooltip.content class="max-w-[20rem] space-y-2"  position="bottom">
-                        <p>
-                            You can create, edit and delete products from this section.
-                        </p>
-                    </flux:tooltip.content>
-                </flux:tooltip>
-            </flux:heading>
         </div>
     </div>
 
@@ -49,7 +38,7 @@
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4">
                 <div>
                     <h3 class="text-xl font-semibold text-gray-800 flex items-center gap-2">
-                        <i class="fas fa-chart-line text-blue-600"></i>
+                        <i class="fas fa-chart-line text-[var(--mainColor)]"></i>
                         Product Overview
                     </h3>
                     <p class="text-gray-500 text-sm mt-1">
@@ -59,8 +48,8 @@
             </div>
 
             <!-- Progress Bar -->
-            <div class="w-full bg-gray-200 rounded-full h-2 mb-6">
-                <div class="bg-blue-600 h-2 rounded-full transition-all duration-500" style="width: 45%"></div>
+            <div class="w-full bg-gray-200 rounded-full h-0.5 mb-6">
+                <div class="bg-[var(--mainColor)] h-0.5 rounded-full transition-all duration-500" style="width: 45%"></div>
             </div>
 
             <!-- Stats Cards -->
@@ -68,8 +57,8 @@
                 <div class="bg-white rounded-xl p-5 border border-green-200 shadow-card">
                     <div class="flex justify-between items-center">
                         <div>
-                            <p class="text-3xl font-bold text-gray-800">1,248</p>
-                            <h3 class="text-gray-500 mt-1 text-sm font-medium">Products Available</h3>
+                            <p class="text-3xl font-bold text-gray-800">{{ $this->stats->total ?? 0 }}</p>
+                            <h3 class="text-gray-500 mt-1 text-sm font-medium">Total Products</h3>
                         </div>
                         <div class="flex items-center p-3 rounded-xl bg-green-100">
                             <i class="fas fa-cart-shopping text-green-600 text-lg"></i>
@@ -80,8 +69,8 @@
                 <div class="bg-white rounded-xl p-5 border border-yellow-200 shadow-card">
                     <div class="flex justify-between items-center">
                         <div>
-                            <p class="text-3xl font-bold text-gray-800">2,342</p>
-                            <h3 class="text-gray-500 mt-1 text-sm font-medium">Total Products Sold</h3>
+                            <p class="text-3xl font-bold text-gray-800">{{ $this->stats->available ?? 0 }}</p>
+                            <h3 class="text-gray-500 mt-1 text-sm font-medium">Total Available Products</h3>
                         </div>
                         <div class="flex items-center p-3 rounded-xl bg-yellow-100">
                             <i class="fas fa-cart-arrow-down text-yellow-600 text-lg"></i>
@@ -92,7 +81,7 @@
                 <div class="bg-white rounded-xl p-5 border border-red-200 shadow-card">
                     <div class="flex justify-between items-center">
                         <div>
-                            <p class="text-3xl font-bold text-gray-800">42</p>
+                            <p class="text-3xl font-bold text-gray-800">{{ $this->stats->unavailable ?? 0 }}</p>
                             <h3 class="text-gray-500 mt-1 text-sm font-medium">Out Of Stock</h3>
                         </div>
                         <div class="flex items-center p-3 rounded-xl bg-red-100">
@@ -101,22 +90,26 @@
                     </div>
                 </div>
             </div>
+            
         </div>
     </div>
 
     <!-- Products Management Section -->
     <div x-data="{ openAll: false }" class="mt-6">
-        <div class="bg-white rounded-xl shadow-soft p-6 border border-blue-200 border-b-4">
+        <div class="bg-white rounded-xl shadow-soft p-4 md:p-6 border border-[var(--mainColor)] border-b-4">
 
             <!-- Header / Filters -->
             <div class="mb-6">
 
                 <div class="flex flex-wrap items-center justify-between gap-3">
-                    <button class="flex items-center gap-2 text-sm bg-blue-50 hover:bg-blue-100 text-blue-700 px-4 py-2.5 rounded-lg transition-colors duration-200" 
-                            @click="openAll = !openAll">
-                        <i class="fa-solid" :class="openAll ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
-                        <span x-text="openAll ? 'Collapse All' : 'Expand All'"></span>
-                    </button>
+                    @if(count($selectedProducts) > 0)
+                        <button onclick="confirmBulkDelete()"
+                            @if(empty($selectedProducts)) disabled @endif
+                            class="bg-red-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-red-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            Delete Selected ({{ count($selectedProducts) }})
+                        </button>
+                    @endif
 
                     <select wire:model.live="productStatus" class="border-gray-300 text-sm border rounded-lg px-3 h-10 bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200">
                         <option value="">Filter By Status</option>
@@ -151,14 +144,14 @@
                 <div x-show="@js($viewMode === 'grouped')" x-cloak>
                     <div class="space-y-4">
                         @forelse ($groupedProducts as $category => $products)
-                            <div x-data="{ open: false }" x-init="open = $root.__x.$data.openAll" class="border border-gray-200 rounded-xl bg-white shadow-card overflow-hidden">
+                            <div x-data="{ open: false }" x-init="open = $root.__x.$data.openAll" class="border border-gray-200 rounded bg-white shadow-card overflow-hidden">
                                 <!-- header -->
-                                <div @click="open = !open" class="flex items-center justify-between px-5 py-4 cursor-pointer bg-blue-50 hover:bg-blue-100 transition-colors duration-200">
+                                <div @click="open = !open" class="flex items-center justify-between px-5 py-4 cursor-pointer bg-white-50 hover:bg-[var(--terColor)] transition-colors duration-200">
                                     <div class="flex items-center gap-3">
                                         <i class="fa-solid fa-chevron-right text-xs text-blue-400"></i>
                                         <h3 class="text-lg font-semibold text-gray-800">{{ $category }}</h3>
                                     </div>
-                                    <span class="text-sm text-gray-50 bg-blue-600 px-3 py-1 rounded-full">{{ $products->count() }} products</span>
+                                    <span class="text-sm text-gray-50 bg-[var(--mainColor)] px-3 py-1 rounded-full">{{ $products->count() }} products</span>
                                 </div>
 
                                 <!-- table -->
@@ -166,13 +159,18 @@
                                     <table class="min-w-full bg-white">
                                         <thead class="bg-gray-50 text-gray-700 text-xs border-b border-gray-200">
                                             <tr>
+                                                <th class="p-4 text-center">
+                                                    <input type="checkbox" wire:model.live="selectAll" class="rounded border-gray-300"
+                                                    >
+                                                </th>
                                                 <th class="p-4 text-left font-medium">Image</th>
                                                 <th class="p-4 text-left font-medium">Product Name</th>
-                                                <th class="p-4 text-center font-medium">Qty</th>
+                                                <!-- <th class="p-4 text-center font-medium">Qty</th> -->
                                                 <th class="p-4 text-left font-medium">Cost (Per 1)</th>
                                                 <th class="p-4 text-left font-medium">Price</th>
                                                 <th class="p-4 text-left font-medium">Profit</th>
                                                 <th class="p-4 text-left font-medium">Status</th>
+                                                <th class="p-4 text-left font-medium">Popularity</th>
                                                 <th class="p-4 text-center font-medium">Actions</th>
                                             </tr>
                                         </thead>
@@ -180,36 +178,41 @@
                                         <tbody class="text-gray-600 text-sm divide-y divide-gray-100">
                                             @foreach ($products as $product)
                                                 <tr class="hover:bg-blue-50 transition-colors duration-150">
+                                                    <td class="p-4 text-center">
+                                                        <input type="checkbox" wire:model.live="selectedProducts" value="{{ $product->id }}" class="rounded border-gray-300">
+                                                    </td>
+
                                                     <td class="p-4">
                                                         <img src="{{ asset('storage/' . ($product->image ?? '')) }}" alt="" class="w-12 h-12 object-cover rounded-lg border border-gray-200">
                                                     </td>
+
                                                     <td class="p-4 font-medium text-gray-800">{{ $product->name }}</td>
 
-                                                    <td class="p-4 text-center">
+                                                    <!-- <td class="p-4 text-center">
                                                         <span class="{{ $product->quantity > 5 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }} px-2 py-1 rounded-full text-xs font-medium">
                                                             {{ $product->quantity }}
                                                         </span>
-                                                    </td>
+                                                    </td> -->
 
                                                     <td class="p-4">
                                                         <div class="font-medium">{{ auth()->user()->currency }}{{ number_format($product->cost_price ?? 0, 2) }}</div>
-                                                        <div class="text-xs text-gray-500 mt-1 border-t pt-1">
+                                                        <!-- <div class="text-xs text-gray-500 mt-1 border-t pt-1">
                                                             Total: {{ auth()->user()->currency }}{{ number_format(($product->cost_price ?? 0) * ($product->quantity ?? 0), 2) }}
-                                                        </div>
+                                                        </div> -->
                                                     </td>
 
                                                     <td class="p-4">
                                                         <div class="font-medium">{{ auth()->user()->currency }}{{ number_format($product->price ?? 0, 2) }}</div>
-                                                        <div class="text-xs text-gray-500 mt-1 border-t pt-1">
+                                                        <!-- <div class="text-xs text-gray-500 mt-1 border-t pt-1">
                                                             Total: {{ auth()->user()->currency }}{{ number_format(($product->price ?? 0) * ($product->quantity ?? 0), 2) }}
-                                                        </div>
+                                                        </div> -->
                                                     </td>
 
                                                     <td class="p-4">
                                                         <div class="font-medium text-green-600">{{ auth()->user()->currency }}{{ number_format(($product->price ?? 0) - ($product->cost_price ?? 0), 2) }}</div>
-                                                        <div class="text-xs text-gray-500 mt-1 border-t pt-1">
+                                                        <!-- <div class="text-xs text-gray-500 mt-1 border-t pt-1">
                                                             Total: {{ auth()->user()->currency }}{{ number_format((($product->price ?? 0) - ($product->cost_price ?? 0)) * ($product->quantity ?? 0), 2) }}
-                                                        </div>
+                                                        </div> -->
                                                     </td>
 
                                                     <td class="p-4">
@@ -217,18 +220,26 @@
                                                             {{ ucfirst($product->status) }}
                                                         </span>
                                                     </td>
+                                                    
+                                                    <td class="p-4 font-medium text-gray-800">{{ $product->popularity }}</td>
+                                                    
+                                                    <td class="px-6 py-4 text-right" x-data="{ open: false }">
+                                                        <button @click="open = !open" class="p-2 rounded-lg hover:bg-gray-200 transition cursor-pointer">
+                                                            <i class="fas fa-ellipsis-v text-gray-600"></i>
+                                                        </button>
 
-                                                    <td class="p-4 text-center">
-                                                        <div class="flex justify-center gap-2">
-                                                            <a wire:navigate href="{{ route('dashboard.edit_product_details', $product->id) }}" 
-                                                                class="text-blue-600 hover:text-blue-800 p-2 hover:bg-blue-100 rounded-lg transition-colors duration-200"
-                                                                title="Edit product">
-                                                                <i class="fa-solid fa-pen-to-square"></i>
+                                                        <div x-show="open" @click.outside="open = false" x-transition class="absolute right-6 mt-2 mb-6 w-44 bg-white border border-gray-200 rounded-xl shadow-lg z-50">
+                                                            
+                                                            <a href="{{ route('dashboard.edit_product_details', $product->id) }}" class="w-full px-4 py-2 text-left text-sm hover:bg-gray-100 flex items-center gap-2">
+                                                                <i class="fas fa-edit text-blue-600"></i>
+                                                                Edit
                                                             </a>
-                                                            <button wire:click="deleteProduct({{ $product->id }})" 
-                                                                    class="text-red-600 hover:text-red-800 p-2 hover:bg-red-100 rounded-lg transition-colors duration-200"
-                                                                    title="Delete product">
-                                                                <i class="fa-solid fa-trash"></i>
+
+                                                            <div class="border-t my-1"></div>
+
+                                                            <button onclick="confirmDelete({{ $product->id }})" class="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50 flex items-center gap-2" >
+                                                                <i class="fas fa-trash"></i>
+                                                                Delete
                                                             </button>
                                                         </div>
                                                     </td>
@@ -254,14 +265,19 @@
                         <table class="min-w-full bg-white">
                             <thead class="bg-gray-50 text-gray-700 text-xs capitalize border-b border-gray-200">
                                 <tr>
+                                    <th class="p-4 text-center">
+                                        <input type="checkbox" wire:model.live="selectAll" class="rounded border-gray-300"
+                                        >
+                                    </th>
                                     <th class="p-4 text-left font-medium">Image</th>
                                     <th class="p-4 text-left font-medium">Product Name</th>
                                     <th class="p-4 text-left font-medium">Category</th>
-                                    <th class="p-4 text-center font-medium">Quantity</th>
+                                    <!-- <th class="p-4 text-center font-medium">Quantity</th> -->
                                     <th class="p-4 text-left font-medium">Cost Price</th>
                                     <th class="p-4 text-left font-medium">Selling Price</th>
                                     <th class="p-4 text-left font-medium">Profit</th>
                                     <th class="p-4 text-left font-medium">Status</th>
+                                    <th class="p-4 text-left font-medium">Popularity</th>
                                     <th class="p-4 text-center font-medium">Actions</th>
                                 </tr>
                             </thead>
@@ -269,16 +285,19 @@
                             <tbody class="text-gray-600 text-sm divide-y divide-gray-100">
                                 @forelse ($getallproductdetails as $product)
                                     <tr class="hover:bg-blue-50 transition-colors duration-150">
+                                        <td class="p-4 text-center">
+                                            <input type="checkbox" wire:model.live="selectedProducts" value="{{ $product->id }}" class="rounded border-gray-300">
+                                        </td>
                                         <td class="p-4">
                                             <img src="{{ asset('storage/' . ($product->image ?? '')) }}" alt="{{ $product->name }}" class="w-12 h-12 object-cover rounded-lg border border-gray-200">
                                         </td>
                                         <td class="p-4 font-medium text-gray-800">{{ $product->name }}</td>
                                         <td class="p-4">{{ $product->category ?? 'Uncategorized' }}</td>
-                                        <td class="p-4 text-center">
+                                        <!-- <td class="p-4 text-center">
                                             <span class="{{ $product->quantity > 5 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }} px-2 py-1 rounded-full text-xs font-medium">
                                                 {{ $product->quantity }}
                                             </span>
-                                        </td>
+                                        </td> -->
                                         <td class="p-4">{{ auth()->user()->currency }}{{ number_format($product->cost_price ?? 0, 2) }}</td>
                                         <td class="p-4">{{ auth()->user()->currency }}{{ number_format($product->price ?? 0, 2) }}</td>
                                         <td class="p-4 text-green-600 font-medium">{{ auth()->user()->currency }}{{ number_format(($product->price ?? 0) - ($product->cost_price ?? 0), 2) }}</td>
@@ -287,17 +306,26 @@
                                                 {{ ucfirst($product->status) }}
                                             </span>
                                         </td>
-                                        <td class="p-4 text-center">
-                                            <div class="flex justify-center gap-2">
-                                                <a wire:navigate href="{{ route('dashboard.edit_product_details', $product->id) }}" 
-                                                    class="text-blue-600 hover:text-blue-800 p-2 hover:bg-blue-100 rounded-lg transition-colors duration-200"
-                                                    title="Edit product">
-                                                    <i class="fa-solid fa-pen-to-square"></i>
+
+                                        <td class="p-4 font-medium text-gray-800">{{ $product->popularity }}</td>
+                                        
+                                        <td class="px-6 py-4 text-right" x-data="{ open: false }">
+                                            <button @click="open = !open" class="p-2 rounded-lg hover:bg-gray-200 transition cursor-pointer">
+                                                <i class="fas fa-ellipsis-v text-gray-600"></i>
+                                            </button>
+
+                                            <div x-show="open" @click.outside="open = false" x-transition class="absolute right-6 mt-2 mb-6 w-44 bg-white border border-gray-200 rounded-xl shadow-lg z-50">
+                                                
+                                                <a href="{{ route('dashboard.edit_product_details', $product->id) }}" class="w-full px-4 py-2 text-left text-sm hover:bg-gray-100 flex items-center gap-2">
+                                                    <i class="fas fa-edit text-blue-600"></i>
+                                                    Edit
                                                 </a>
-                                                <button wire:click="deleteProduct({{ $product->id }})" 
-                                                        class="text-red-600 hover:text-red-800 p-2 hover:bg-red-100 rounded-lg transition-colors duration-200"
-                                                        title="Delete product">
-                                                    <i class="fa-solid fa-trash"></i>
+
+                                                <div class="border-t my-1"></div>
+
+                                                <button onclick="confirmDelete({{ $product->id }})" class="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50 flex items-center gap-2" >
+                                                    <i class="fas fa-trash"></i>
+                                                    Delete
                                                 </button>
                                             </div>
                                         </td>
@@ -331,4 +359,78 @@
             @endif
         </div>
     </div>
+
+
+    <script>
+        document.addEventListener('livewire:init', () => {
+
+            // SINGLE DELETE (unchanged)
+            window.confirmDelete = function(productId) {
+                Swal.fire({
+                    title: "Are you sure?",
+                    text: "You won't be able to revert this!",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Yes, delete it!",
+                    cancelButtonText: "No, cancel!"
+                }).then((result) => {
+                    if (result.isConfirmed) {
+
+                        Swal.fire({
+                            title: "Deleting...",
+                            allowOutsideClick: false,
+                            didOpen: () => Swal.showLoading()
+                        });
+
+                        Livewire.dispatch("delete-product-confirmed", { productId });
+                    }
+                });
+            };
+
+            // ✅ BULK DELETE CONFIRM (THIS IS NEW)
+            window.confirmBulkDelete = function () {
+                Swal.fire({
+                    title: "Delete selected products?",
+                    text: "This action cannot be undone!",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Yes, delete them!",
+                    cancelButtonText: "Cancel"
+                }).then((result) => {
+                    if (result.isConfirmed) {
+
+                        Swal.fire({
+                            title: "Deleting...",
+                            allowOutsideClick: false,
+                            didOpen: () => Swal.showLoading()
+                        });
+
+                        // 🔥 CALL YOUR EXISTING METHOD
+                        Livewire.find(
+                            document.querySelector('[wire\\:id]').getAttribute('wire:id')
+                        ).call('deleteSelected');
+                    }
+                });
+            };
+
+        });
+    </script>
+
+
+    @if (session()->has('deleted'))
+        <script>
+            Swal.fire({
+                icon: "success",
+                timerProgressBar: true,
+                title: "{{ session('deleted') }}",
+                showConfirmButton: false,
+                timer: 1500, 
+                didOpen: (toast) => {
+                    toast.onmouseenter = Swal.stopTimer;
+                    toast.onmouseleave = Swal.resumeTimer;
+                }
+            });
+        </script>
+    @endif
+
 </div>

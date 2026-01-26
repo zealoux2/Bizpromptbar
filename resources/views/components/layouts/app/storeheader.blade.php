@@ -8,6 +8,7 @@
     <script src="https://kit.fontawesome.com/d6e23de10c.js" crossorigin="anonymous"></script>
     <link href="https://fonts.googleapis.com/css?family=Afacad" rel="stylesheet">
 
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     
 
     <meta property="og:title" content="Awesome Product Name" />

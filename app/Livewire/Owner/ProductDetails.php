@@ -7,12 +7,15 @@ use Livewire\WithPagination;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Builder;
+use Livewire\Attributes\On; 
+use Illuminate\Support\Facades\Storage;
 
 class ProductDetails extends Component
 {
     use WithPagination;
 
     protected $paginationTheme = 'tailwind';
+    
 
     public $search = '';
     public $productStatus = '';
@@ -21,6 +24,9 @@ class ProductDetails extends Component
     public $viewMode = 'grouped';
 
     protected $queryString = ['search', 'productStatus', 'perPage', 'viewMode'];
+
+    public array $selectedProducts = [];
+    public bool $selectAll = false;
 
     public function updatedSearch()
     {
@@ -37,25 +43,40 @@ class ProductDetails extends Component
         $this->resetPage();
     }
 
-    /**
-     * Build base query for this bar
-     */
     protected function baseQuery(): Builder
     {
         $user = Auth::user();
         $bar = $user->bar;
 
-        // if no bar, return an empty query for Product
         if (!$bar) {
-            return Product::query()->whereNull('id'); // yields empty
+            return Product::query()->whereNull('id'); 
         }
 
         return Product::query()->where('bar_id', $bar->id);
     }
 
-    /**
-     * Get paginated products for the table view.
-     */
+    public function getStatsProperty()
+    {
+        $bar = Auth::user()->bar;
+
+        if (!$bar) {
+            return (object) [
+                'total' => 0,
+                'available' => 0,
+                'unavailable' => 0,
+            ];
+        }
+
+        return Product::where('bar_id', $bar->id)
+            ->selectRaw("
+                COUNT(*) as total,
+                SUM(status = 'available') as available,
+                SUM(status = 'unavailable') as unavailable
+            ")
+            ->first();
+    }
+
+
     public function getPaginatedProductsProperty()
     {
         $query = $this->baseQuery();
@@ -77,10 +98,6 @@ class ProductDetails extends Component
         return $query->paginate((int) $this->perPage);
     }
 
-    /**
-     * Get grouped products collection (collection so groupBy works)
-     * This is NOT paginated (used for category accordions).
-     */
     public function getGroupedProductsProperty()
     {
         $query = $this->baseQuery();
@@ -96,7 +113,7 @@ class ProductDetails extends Component
             $query->where('status', $this->productStatus);
         }
 
-        // Get collection explicitly (so groupBy() is available)
+
         $collection = $query->orderBy('category')->orderBy('name')->get();
 
         // Group by category, fallback to 'Uncategorized' if null/empty
@@ -105,21 +122,76 @@ class ProductDetails extends Component
         });
     }
 
-    /**
-     * Delete product (example action)
-     */
-    public function deleteProduct($id)
+    #[On('delete-product-confirmed')]
+    public function deleteProductConfirmed($productId)
     {
-        $product = Product::find($id);
+        $bar = auth()->user()->bar;
+        $product = Product::where('id', $productId)
+                          ->where('bar_id', $bar->id)
+                          ->first();
+
         if (!$product) {
-            $this->dispatch('notify', ['type' => 'error', 'message' => 'Product not found.']);
+            $this->dispatch('notify', type: 'error', message: 'Product not found.');
             return;
         }
 
+        if ($product->image && Storage::disk('public')->exists(str_replace('storage/', '', $product->image))) {
+            Storage::disk('public')->delete(str_replace('storage/', '', $product->image));
+        }
+
         $product->delete();
-        $this->dispatch('notify', ['type' => 'success', 'message' => 'Product deleted.']);
-        $this->resetPage();
+        
+        session()->flash('deleted', 'Product deleted successfully!');
+
+        // Use Livewire redirect
+        $this->redirect(request()->header('referer') ?? route('owner.product-details'));
+        
     }
+
+    public function updatedSelectAll($value)
+    {
+        if ($value) {
+            $this->selectedProducts = $this->paginatedProducts
+                ->pluck('id')
+                ->toArray();
+        } else {
+            $this->selectedProducts = [];
+        }
+    }
+
+
+    public function deleteSelected()
+    {
+        if (empty($this->selectedProducts)) {
+            return;
+        }
+
+        $barId = auth()->user()->bar->id;
+
+        $products = Product::whereIn('id', $this->selectedProducts)
+            ->where('bar_id', $barId)
+            ->get();
+
+        foreach ($products as $product) {
+            if ($product->image && Storage::disk('public')->exists(str_replace('storage/', '', $product->image))) {
+                Storage::disk('public')->delete(str_replace('storage/', '', $product->image));
+            }
+        }
+
+        Product::whereIn('id', $this->selectedProducts)
+            ->where('bar_id', $barId)
+            ->delete();
+
+        $this->reset(['selectedProducts', 'selectAll']);
+
+        session()->flash('success', 'Selected products deleted.'); 
+
+        $this->redirect(request()->header('referer') ?? route('dashboard.product-details'));
+    }
+
+
+
+
 
     public function render()
     {

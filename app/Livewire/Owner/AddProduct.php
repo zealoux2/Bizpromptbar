@@ -7,6 +7,7 @@ use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use App\Models\Product;
+use App\Models\ProductTemplate;
 
 class AddProduct extends Component
 {
@@ -18,31 +19,41 @@ class AddProduct extends Component
     public $cost_price;
     public $quantity = 0;
     public $status = 'available';
+    public $popularity = 'medium';
     public $image;
-    public $categories = [];
+
+    public $productTemplates = [];
+    public $selectedTemplate = null;
+    public $showUploadField = true;
 
     public function mount()
     {
         $bar = Auth::user()->bar;
-        $this->categories = $bar ? $bar->categories()->pluck('name')->toArray() : [];
+
+        // Load all product templates
+        $this->productTemplates = ProductTemplate::all();
     }
 
     protected $rules = [
         'name' => 'required|string|max:255',
     ];
 
+    // When name changes, check for existing template
     public function updatedName($value)
     {
-        $bar = Auth::user()->bar;
-        if ($bar && Product::where('bar_id', $bar->id)->where('name', $value)->exists()) {
-            $this->addError('name', 'A product with this name already exists in your inventory.');
+        $template = $this->productTemplates->firstWhere('name', $value);
 
-            // Optional: Instead of adding a new one, redirect to edit page
-            $existing = Product::where('bar_id', $bar->id)->where('name', $value)->first();
-            return redirect()->route('dashboard.edit_product_details', $existing->id)->with('success', 'Product already exists. You can edit it here.');
+        if ($template) {
+            $this->selectedTemplate = $template;
+            $this->category = $template->category;
+            $this->showUploadField = false;
         } else {
-            $this->resetErrorBag('name');
+            $this->selectedTemplate = null;
+            $this->category = '';
+            $this->showUploadField = true;
         }
+
+        $this->resetErrorBag('name');
     }
 
     public function save()
@@ -50,25 +61,42 @@ class AddProduct extends Component
         $this->validate([
             'name' => 'required|string|max:255',
             'category' => 'required|string|max:255',
+            'popularity' => 'required|string|max:255',
             'price' => 'required|numeric|min:0',
-            'cost_price' => 'nullable|numeric|min:0',
-            'quantity' => 'required|integer|min:0',
+            'cost_price' => 'required|numeric|min:0',
+            'quantity' => 'integer|min:0',
             'status' => 'required|in:available,unavailable',
-            'image' => 'nullable|image|max:5120', // 5MB max
+            'image' => $this->showUploadField ? 'required|image|max:5120' : 'nullable',
         ]);
-
 
         $bar = Auth::user()->bar;
 
-        $imagePath = null;
-        if ($this->image) {
-            $imagePath = $this->image->store('products', 'public');
+        // Check for duplicates in this bar
+        $duplicate = Product::where('bar_id', $bar->id)
+            ->where('name', $this->name)
+            ->first();
+
+        if ($duplicate) {
+            $this->dispatch('show-duplicate-error', [
+                'message' => 'A product with this name already exists in your inventory.'
+            ]);
+            return;
         }
 
+        // Handle image
+        if ($this->selectedTemplate) {
+            $imagePath = $this->selectedTemplate->image_path;
+        } else {
+            $imagePath = $this->image->store("products/{$bar->id}", 'public');
+
+        }
+
+        // Save product for this bar
         Product::create([
             'bar_id' => $bar->id,
             'name' => $this->name,
             'category' => $this->category,
+            'popularity' => $this->popularity,
             'price' => $this->price,
             'cost_price' => $this->cost_price,
             'quantity' => $this->quantity,
@@ -76,15 +104,17 @@ class AddProduct extends Component
             'image' => $imagePath,
         ]);
 
-        return redirect()->back()->with('success', 'Product added successfully!');
+        
+        session()->flash('product_added', 'Product Added successfully!');
 
-        $this->reset(['name', 'category', 'price', 'cost_price', 'quantity', 'status', 'image']);
+        // Use Livewire redirect
+        $this->redirect(request()->header('referer') ?? route('dashboard.add-product'));
     }
 
     public function render()
     {
         return view('livewire.owner.add-product', [
-            'categories' => $this->categories,
+            'productTemplates' => $this->productTemplates,
         ])->layout('components.layouts.ownerapp', ['title' => 'Add New Product']);
     }
 }

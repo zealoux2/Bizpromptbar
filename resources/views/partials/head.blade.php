@@ -18,6 +18,7 @@
     :root {
         --mainColor: #78350F;
         --secColor: #92400E;
+        --terColor:rgba(255, 247, 243, 0.38);
         --bgColor: #faf9f7;
         --fourthColor: #D8E3E7;
         --blkColor: #151515;
@@ -34,10 +35,9 @@
         background-color: var(--bgColor);
     }
 
-    /* From Uiverse.io by adamgiebl */ 
     .btn-primary {
         position: relative;
-        padding: 15px 25px;
+        padding: 12px 20px;
         text-align: center;
         font-size: 16px;
         letter-spacing: 1px;
@@ -60,10 +60,23 @@
         transform: scale(0.9);
     }
 
+    .btn-primary:disabled,
+    .btn-primary[disabled] {
+        cursor: not-allowed;
+        opacity: 0.5;
+        pointer-events: none;
+    }
+
+    /* prevent hover animation when disabled */
+    .btn-primary:disabled:hover {
+        box-shadow: none;
+        color: var(--mainColor);
+    }
+
     
     .btn-secondary {
         position: relative;
-        padding: 15px 25px;
+        padding: 12px 20px;
         text-align: center;
         font-size: 16px;
         letter-spacing: 1px;
@@ -83,6 +96,19 @@
     }
 
    
+    .btn-secondary:disabled,
+    .btn-secondary[disabled] {
+        cursor: not-allowed;
+        opacity: 0.5;
+        pointer-events: none;
+    }
+
+    /* prevent hover animation when disabled */
+    .btn-secondary:disabled:hover {
+        box-shadow: none;
+        color: var(--mainColor);
+    }
+
 
 
     @keyframes slideIn {

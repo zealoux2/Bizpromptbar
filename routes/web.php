@@ -13,6 +13,8 @@ use App\Livewire\Owner\EditProduct;
 
 use App\Livewire\Owner\StaffManagement;
 
+use App\Livewire\Owner\QrcodeManagement;
+
 use App\Livewire\Owner\StockKeeper;
 use App\Livewire\Owner\StockRecord;
 
@@ -25,22 +27,27 @@ Route::domain(env('APP_DOMAIN'))->group(function () {
 
     Route::middleware(['auth'])->group(function () {
         Route::get('/dashboard', Dashboard::class)->name('dashboard');
+        
+
+        //PRODUCT MANAGEMENT ROUTES
+        Route::get('/product_details', ProductDetails::class)->name('dashboard.product-details');
+        Route::get('/category_management', CategoryManagement::class)->name('dashboard.category_management');
+        Route::get('/add_product', AddProduct::class)->name('dashboard.add-product');
+        Route::get('/edit_product_details/{id}', EditProduct::class)->name('dashboard.edit_product_details');
+
+
+        //STAFF MANAGEMENT ROUTES
+        Route::get('/staff_management', StaffManagement::class)->name('dashboard.staff-management');
+        
+        //QRCODE MANAGEMENT ROUTES
+        Route::get('/qrcode_management', QrcodeManagement::class)->name('dashboard.qrcode_management');
+        
+
+        // Route for Stock Keeper (if needed in future)
+        Route::get('/stock_keeper', StockKeeper::class)->name('dashboard.stock-keeper');
+        Route::get('/stock_record', StockRecord::class)->name('dashboard.stock-record');
     });
 
-
-    //PRODUCT MANAGEMENT ROUTES
-    Route::get('/product_details', ProductDetails::class)->name('dashboard.product-details');
-    Route::get('/category_management', CategoryManagement::class)->name('dashboard.category_management');
-    Route::get('/add_product', AddProduct::class)->name('dashboard.add-product');
-    Route::get('/edit_product_details/{id}', EditProduct::class)->name('dashboard.edit_product_details');
-
-
-    //STAFF MANAGEMENT ROUTES
-    Route::get('/staff_management', StaffManagement::class)->name('dashboard.staff-management');
-
-    // Route for Stock Keeper (if needed in future)
-    Route::get('/stock_keeper', StockKeeper::class)->name('dashboard.stock-keeper');
-    Route::get('/stock_record', StockRecord::class)->name('dashboard.stock-record');
 });
 
 

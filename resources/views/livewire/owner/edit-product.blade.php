@@ -1,5 +1,5 @@
-<div class="max-w-4xl mx-auto p-6">
-    <div class="bg-white rounded-xl shadow-soft p-8">
+<div class="max-w-4xl mx-auto p-4">
+    <div class="bg-white rounded-xl shadow-soft p-4 md:p-6 border border-[var(--mainColor)] border-b-4">
         <!-- Header -->
         <div class="flex items-center gap-3 mb-6 pb-4 border-b border-gray-100">
             <div class="p-2 bg-green-600 rounded-lg shadow">
@@ -112,15 +112,19 @@
                     @enderror
                 </div>
 
-                <!-- Quantity -->
+                <!-- Popularity -->
                 <div>
                     <label class="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
                         <i class="fas fa-boxes text-green-600 text-sm"></i>
-                        Quantity
+                        Popularity
                     </label>
-                    <input wire:model="quantity" type="number" min="0" 
+                    <select wire:model="popularity" 
                         class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200">
-                    @error('quantity') 
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                    @error('popularity') 
                         <p class="text-red-500 text-sm mt-2 flex items-center gap-1">
                             <i class="fas fa-exclamation-circle"></i>
                             {{ $message }}

@@ -1,8 +1,8 @@
-<div class="max-w-4xl mx-auto p-6">
-    <div class="bg-white rounded-xl shadow-soft p-8">
+<div class="max-w-4xl mx-auto p-4 md:p-6">
+    <div class="bg-white rounded-xl shadow-soft p-5 md:p-8 border border-[var(--mainColor)] border-b-4">
         <!-- Header -->
         <div class="flex items-center gap-3 mb-6 pb-4 border-b border-gray-100">
-            <div class="p-2 bg-green-600 rounded-lg shadow">
+            <div class="bg-green-600 rounded-full h-12 w-12 shadow flex items-center justify-center">
                 <i class="fas fa-plus text-white text-lg"></i>
             </div>
             <div>
@@ -28,10 +28,15 @@
                         <i class="fas fa-tag text-green-600 text-sm"></i>
                         Product Name
                     </label>
-                    <input wire:model.live="name" type="text" 
-                        class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200"
+                    <input wire:model.live="name" list="productTemplatesList" type="text" 
+                        class="w-full border border-gray-300 capitalize rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200"
                         placeholder="e.g. Heineken Lager Beer">
-                    @error('name') 
+                    <datalist id="productTemplatesList">
+                        @foreach($productTemplates as $template)
+                            <option value="{{ $template->name }}">
+                        @endforeach
+                    </datalist>
+                    @error('name')
                         <p class="text-red-500 text-sm mt-2 flex items-center gap-1">
                             <i class="fas fa-exclamation-circle"></i>
                             {{ $message }}
@@ -40,33 +45,15 @@
                 </div>
 
                 <!-- Category -->
-                <div x-data="{ showInput: false }">
+                <div>
                     <label class="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
                         <i class="fas fa-folder text-green-600 text-sm"></i>
                         Category
                     </label>
-                    
-                    <div class="flex gap-2">
-                        <select x-show="!showInput" wire:model="category" 
-                            class="flex-1 border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200">
-                            <option value="">Select Category</option>
-                            @foreach ($categories as $cat)
-                                <option value="{{ $cat }}">{{ $cat }}</option>
-                            @endforeach
-                        </select>
-
-                        <input x-show="showInput" wire:model="category" type="text" 
-                            class="flex-1 border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200" 
-                            placeholder="Enter new category">
-
-                        <button type="button" @click="showInput = !showInput"
-                            class="px-4 py-3 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-all duration-200 shadow-sm hover:shadow">
-                            <i x-show="!showInput" class="fas fa-plus"></i>
-                            <i x-show="showInput" class="fas fa-times"></i>
-                        </button>
-                    </div>
-
-                    @error('category') 
+                    <input wire:model="category" type="text" 
+                        class="w-full border border-gray-300 capitalize rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200" 
+                        placeholder="Enter category" @if(!$showUploadField) readonly @endif>
+                    @error('category')
                         <p class="text-red-500 text-sm mt-2 flex items-center gap-1">
                             <i class="fas fa-exclamation-circle"></i>
                             {{ $message }}
@@ -113,14 +100,30 @@
                 </div>
 
                 <!-- Quantity -->
-                <div>
+                <!-- <div>
                     <label class="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
                         <i class="fas fa-boxes text-green-600 text-sm"></i>
                         Quantity
                     </label>
                     <input wire:model="quantity" type="number" min="0" 
+                        class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200"> 
+                </div>-->
+
+                
+                <!-- Popularity -->
+                <div class="">
+                    <label class="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
+                        <i class="fas fa-circle text-green-600 text-sm"></i>
+                        Popularity
+                    </label>
+                    <select wire:model="popularity" 
                         class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200">
-                    @error('quantity') 
+                        <option>Select Drink Popularity</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                    @error('popularity') 
                         <p class="text-red-500 text-sm mt-2 flex items-center gap-1">
                             <i class="fas fa-exclamation-circle"></i>
                             {{ $message }}
@@ -129,7 +132,7 @@
                 </div>
 
                 <!-- Status -->
-                <div>
+                <div class="">
                     <label class="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
                         <i class="fas fa-circle text-green-600 text-sm"></i>
                         Status
@@ -157,78 +160,93 @@
                 
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <!-- Image Upload Box -->
-                    <div x-data="{ 
-                        imagePreview: null,
-                        isDragging: false,
-                        handleFileSelect(event) {
-                            const file = event.target.files[0] || event.dataTransfer.files[0];
-                            if (file && file.type.startsWith('image/')) {
-                                const reader = new FileReader();
-                                reader.onload = (e) => {
-                                    this.imagePreview = e.target.result;
-                                    // You might want to set the file to your Livewire model here
-                                    @this.upload('image', file, 
-                                        (uploadedFilename) => { console.log('Upload complete:', uploadedFilename); },
-                                        (error) => { console.error('Upload failed:', error); }
-                                    );
-                                };
-                                reader.readAsDataURL(file);
-                            }
-                        },
-                        handleDragOver(event) {
-                            event.preventDefault();
-                            this.isDragging = true;
-                        },
-                        handleDragLeave(event) {
-                            event.preventDefault();
-                            this.isDragging = false;
-                        },
-                        handleDrop(event) {
-                            event.preventDefault();
-                            this.isDragging = false;
-                            this.handleFileSelect(event);
-                        },
-                        removeImage() {
-                            this.imagePreview = null;
-                            // @this.set('image', null);
-                        }
-                    }" 
-                    @dragover="handleDragOver"
-                    @dragleave="handleDragLeave"
-                    @drop="handleDrop"
-                    class="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center transition-all duration-200 hover:border-green-400"
-                    :class="{ 'border-green-400 bg-green-50': isDragging }">
-                        
-                        <div x-show="!imagePreview" class="space-y-3">
-                            <i class="fas fa-cloud-upload-alt text-gray-400 text-3xl"></i>
-                            <div>
-                                <p class="text-sm font-medium text-gray-700">Upload product image</p>
-                                <p class="text-xs text-gray-500 mt-1">PNG, JPG, WEBP up to 5MB</p>
-                            </div>
-                            <input type="file" @change="handleFileSelect" accept="image/*" class="hidden" id="fileInput">
-                            <button type="button" onclick="document.getElementById('fileInput').click()" 
-                                class="bg-green-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-green-700 transition-all duration-200">
-                                Choose File
-                            </button>
-                            <p class="text-xs text-gray-500">or drag and drop</p>
+                    @if($selectedTemplate)
+                        <!-- Show template image -->
+                        <div class="flex justify-center items-center border-2 border-gray-300 rounded-xl p-6 bg-gray-50">
+                            <img src="{{ Storage::url($selectedTemplate->image_path) }}" class="w-32 h-32 object-cover rounded-lg">
                         </div>
 
-                        <!-- Image Preview -->
-                        <div x-show="imagePreview" class="space-y-3">
-                            <div class="relative inline-block">
-                                <img :src="imagePreview" alt="Preview" class="w-32 h-32 object-cover rounded-lg shadow-sm mx-auto">
-                                <button type="button" @click="removeImage" 
-                                    class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-600 transition-colors">
-                                    <i class="fas fa-times"></i>
+                    @else
+                        <div x-data="{ 
+                            imagePreview: null,
+                            isDragging: false,
+                            handleFileSelect(event) {
+                                const file = event.target.files[0] || event.dataTransfer.files[0];
+                                if (file && file.type.startsWith('image/')) {
+                                    const reader = new FileReader();
+                                    reader.onload = (e) => {
+                                        this.imagePreview = e.target.result;
+                                        // You might want to set the file to your Livewire model here
+                                        @this.upload('image', file, 
+                                            (uploadedFilename) => { console.log('Upload complete:', uploadedFilename); },
+                                            (error) => { console.error('Upload failed:', error); }
+                                        );
+                                    };
+                                    reader.readAsDataURL(file);
+                                }
+                            },
+                            handleDragOver(event) {
+                                event.preventDefault();
+                                this.isDragging = true;
+                            },
+                            handleDragLeave(event) {
+                                event.preventDefault();
+                                this.isDragging = false;
+                            },
+                            handleDrop(event) {
+                                event.preventDefault();
+                                this.isDragging = false;
+                                this.handleFileSelect(event);
+                            },
+                            removeImage() {
+                                this.imagePreview = null;
+                                // @this.set('image', null);
+                            }
+                        }" 
+                        @dragover="handleDragOver"
+                        @dragleave="handleDragLeave"
+                        @drop="handleDrop"
+                        class="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center transition-all duration-200 hover:border-green-400"
+                        :class="{ 'border-green-400 bg-green-50': isDragging }">
+                            
+                            <div x-show="!imagePreview" class="space-y-3">
+                                <i class="fas fa-cloud-upload-alt text-gray-400 text-3xl"></i>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-700">Upload product image</p>
+                                    <p class="text-xs text-gray-500 mt-1">PNG, JPG, WEBP up to 5MB</p>
+                                </div>
+                                <input type="file" @change="handleFileSelect" accept="image/*" class="hidden" id="fileInput">
+                                <button type="button" onclick="document.getElementById('fileInput').click()" 
+                                    class="bg-green-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-green-700 transition-all duration-200">
+                                    Choose File
+                                </button>
+                                <p class="text-xs text-gray-500">or drag and drop</p>
+                            </div>
+
+                            <!-- Image Preview -->
+                            <div x-show="imagePreview" class="space-y-3">
+                                <div class="relative inline-block">
+                                    <img :src="imagePreview" alt="Preview" class="w-32 h-32 object-cover rounded-lg shadow-sm mx-auto">
+                                    <button type="button" @click="removeImage" 
+                                        class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-600 transition-colors">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                                <p class="text-sm text-gray-600">Image preview</p>
+                                <button type="button" onclick="document.getElementById('fileInput').click()" 
+                                    class="text-green-600 text-sm hover:text-green-700 transition-colors">
+                                    Change Image
                                 </button>
                             </div>
-                            <p class="text-sm text-gray-600">Image preview</p>
-                            <button type="button" onclick="document.getElementById('fileInput').click()" 
-                                class="text-green-600 text-sm hover:text-green-700 transition-colors">
-                                Change Image
-                            </button>
+                            @error('image')
+                                <p class="text-red-500 text-sm mt-2 flex items-center justify-center gap-1">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    {{ $message }}
+                                </p> 
+                            @enderror
                         </div>
-                    </div>
+                        
+                    @endif
 
                     <!-- Image Guidelines -->
                     <div class="bg-gray-50 rounded-xl p-5">
@@ -264,12 +282,14 @@
 
             <!-- Submit Button -->
             <div class="flex justify-end pt-6 border-t border-gray-100">
-                <button type="submit" wire:loading.attr="disabled" class="btn-primary shadow-sm hover:shadow flex items-center gap-2">
+                <button type="submit" wire:loading.attr="disabled"
+                wire:loading.class="opacity-50 cursor-not-allowed" class="btn-primary shadow-sm hover:shadow flex items-center gap-2">
                     
                     <span wire:loading.remove>
                         <i class="fas fa-save mr-2"></i>
                         Save Product
                     </span>
+
                     <span wire:loading>
                         <i class="fas fa-spinner fa-spin mr-2"></i>
                         Processing...
@@ -278,4 +298,37 @@
             </div>
         </form>
     </div>
+
+    
+    <script>
+        document.addEventListener('livewire:init', () => {
+            Livewire.on('show-duplicate-error', ({ message }) => {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Duplicate Product',
+                    text: 'A product with this name already exists in your inventory.',
+                });
+            });
+        });
+    </script>
+
+    
+    @if (session()->has('product_added'))
+        <script>
+            Swal.fire({
+                icon: "success",
+                timerProgressBar: true,
+                title: "{{ session('product_added') }}",
+                showConfirmButton: false,
+                timer: 2000, 
+                didOpen: (toast) => {
+                    toast.onmouseenter = Swal.stopTimer;
+                    toast.onmouseleave = Swal.resumeTimer;
+                }
+            });
+        </script>
+    @endif
+        
+    
+    
 </div>

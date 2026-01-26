@@ -29,21 +29,21 @@
     {{-- ✅ Summary Section --}}
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <!-- Total Staff Card -->
-        <div class="bg-white rounded-xl shadow-soft p-5 border-l-4 border-blue-500">
+        <div class="bg-white rounded-xl shadow-soft p-4 border border-l-4 border-[var(--mainColor)]">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm font-medium text-gray-500 uppercase tracking-wide">Total Staff</p>
-                    <p class="text-3xl font-bold text-blue-600 mt-2">{{ $totalStaff }}</p>
+                    <p class="text-3xl font-bold text-[var(--mainColor)] mt-2">{{ $totalStaff }}</p>
                     <p class="text-xs text-gray-400 mt-1">All staff members</p>
                 </div>
-                <div class="p-3 bg-green-50 rounded-xl">
-                    <i class="fas fa-users text-sky-600 text-2xl"></i>
+                <div class="p-3 bg-[var(--terColor)] rounded-xl">
+                    <i class="fas fa-users text-[var(--mainColor)] text-2xl"></i>
                 </div>
             </div>
         </div>
 
         <!-- Active Staff Card -->
-        <div class="bg-white rounded-xl shadow-soft p-5 border-l-4 border-green-500">
+        <div class="bg-white rounded-xl shadow-soft p-4 border border-l-4 border-green-500">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm font-medium text-gray-500 uppercase tracking-wide">Active Staff</p>
@@ -57,7 +57,7 @@
         </div>
 
         <!-- Inactive Staff Card -->
-        <div class="bg-white rounded-xl shadow-soft p-5 border-l-4 border-red-500">
+        <div class="bg-white rounded-xl shadow-soft p-4 border border-l-4 border-red-500">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm font-medium text-gray-500 uppercase tracking-wide">Inactive Staff</p>
@@ -73,10 +73,10 @@
 
     <div>
         {{-- ✅ Staff Table --}}
-        <div class="bg-white rounded-xl shadow-soft p-8">
+        <div class="bg-white rounded-xl shadow-soft p-4 md:p-6 border border-[var(--mainColor)] border-b-4">
             <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-100">
                 <div class="flex items-center gap-3">
-                    <div class="p-2 bg-green-600 rounded-lg shadow">
+                    <div class="p-2 bg-[var(--secColor)] rounded-lg shadow">
                         <i class="fas fa-users text-white text-lg"></i>
                     </div>
                     <div>
@@ -161,12 +161,33 @@
                                     </div>
                                 </td>
 
-                                <td class="px-6 py-4 text-right">
-                                    <button wire:click="toggleStatus({{ $staff->id }})"
-                                        class="px-4 py-2 rounded-lg text-xs font-medium transition-all duration-200 {{ $staff->status === 'active' ? 'bg-red-50 text-red-600 hover:bg-red-100' : 'bg-green-50 text-green-600 hover:bg-green-100' }} flex items-center gap-2 cursor-pointer">
-                                        <i class="fas {{ $staff->status === 'active' ? 'fa-user-slash' : 'fa-user-check' }}"></i>
-                                        {{ $staff->status === 'active' ? 'Deactivate' : 'Activate' }}
+                                <td class="px-6 py-4 text-right" x-data="{ open: false }">
+                                    <button @click="open = !open" class="p-2 rounded-lg hover:bg-gray-200 transition cursor-pointer">
+                                        <i class="fas fa-ellipsis-v text-gray-600"></i>
                                     </button>
+
+                                    <div x-show="open" @click.outside="open = false" x-transition class="absolute right-6 mt-2 mb-6 w-44 bg-white border border-gray-200 rounded-xl shadow-lg z-50">
+                                        
+                                        <button wire:click="editStaff({{ $staff->id }})" class="w-full px-4 py-2 text-left text-sm hover:bg-gray-100 flex items-center gap-2">
+                                            <i class="fas fa-edit text-blue-600"></i>
+                                            Edit
+                                        </button>
+
+                                        <!-- Activate / Deactivate -->
+                                        <button wire:click="toggleStatus({{ $staff->id }})" class="w-full px-4 py-2 text-left text-sm hover:bg-gray-100 flex items-center gap-2">
+                                            <i class="fas {{ $staff->status === 'active' ? 'fa-user-slash text-red-600' : 'fa-user-check text-green-600' }}"></i>
+                                            {{ $staff->status === 'active' ? 'Deactivate' : 'Activate' }}
+                                        </button>
+
+                                        <!-- Divider -->
+                                        <div class="border-t my-1"></div>
+
+                                        <!-- Delete -->
+                                        <button onclick="confirmDeleteStaff({{ $staff->id }})" class="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50 flex items-center gap-2" >
+                                            <i class="fas fa-trash"></i>
+                                            Delete
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
                         @empty
@@ -186,7 +207,7 @@
         </div>
 
         {{-- 🧩 Add Staff Modal --}}
-        <div x-show="openModal" 
+        <div x-show="openModal" x-on:open-staff-modal.window="openModal = true"
             x-transition.opacity.duration.300ms
             class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
             <div x-show="openModal"
@@ -207,7 +228,7 @@
                 </div>
 
                 <div class="mt-6 p-5">
-                    <form wire:submit.prevent="addStaff" class="space-y-6">
+                    <form wire:submit.prevent="{{ $isEditing ? 'updateStaff' : 'addStaff' }}" class="space-y-6">
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
                                 <label class="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
@@ -215,7 +236,12 @@
                                 </label>
                                 <input type="text" wire:model="name"
                                     class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500">
-                                @error('name') <p class="text-red-500 text-sm mt-2">{{ $message }}</p> @enderror
+                                @error('name')
+                                    <p class="text-red-500 text-sm mt-2 flex items-center gap-1">
+                                        <i class="fas fa-exclamation-circle"></i>
+                                        {{ $message }}
+                                    </p> 
+                                @enderror
                             </div>
 
                             <div>
@@ -224,7 +250,12 @@
                                 </label>
                                 <input type="email" wire:model="email"
                                     class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500">
-                                @error('email') <p class="text-red-500 text-sm mt-2">{{ $message }}</p> @enderror
+                                @error('email')
+                                    <p class="text-red-500 text-sm mt-2 flex items-center gap-1">
+                                        <i class="fas fa-exclamation-circle"></i>
+                                        {{ $message }}
+                                    </p> 
+                                @enderror
                             </div>
 
                             <div>
@@ -233,7 +264,12 @@
                                 </label>
                                 <input type="text" wire:model="phone_number"
                                     class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500">
-                                @error('phone_number') <p class="text-red-500 text-sm mt-2">{{ $message }}</p> @enderror
+                                @error('phone_number')
+                                    <p class="text-red-500 text-sm mt-2 flex items-center gap-1">
+                                        <i class="fas fa-exclamation-circle"></i>
+                                        {{ $message }}
+                                    </p> 
+                                @enderror
                             </div>
 
                             <!-- Category -->
@@ -263,7 +299,7 @@
                                     </button>
                                 </div>
 
-                                @error('category') 
+                                @error('role') 
                                     <p class="text-red-500 text-sm mt-2 flex items-center gap-1">
                                         <i class="fas fa-exclamation-circle"></i>
                                         {{ $message }}
@@ -292,6 +328,64 @@
         </div>
     </div>
 
+
+
+    <script>
+        document.addEventListener('livewire:init', () => {
+            Livewire.on('open-staff-modal', () => {
+                document.querySelector('[x-data]').__x.$data.openModal = true;
+            });
+    
+            Livewire.on('staff-updated', ({ message }) => {
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'success',
+                    title: message,
+                    showConfirmButton: false,
+                    timer: 1500
+                });
+            });
+        });
+    </script>
+    
+
+    <!-- ✅ SweetAlert Delete Staff Notifications -->
+    <script>
+        function confirmDeleteStaff(id) {
+            Swal.fire({
+                title: "Delete staff?",
+                text: "This action cannot be undone.",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, delete",
+                cancelButtonText: "Cancel"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    Livewire.dispatch('delete-staff', { id });
+                }
+            });
+        }
+
+        
+        document.addEventListener('livewire:init', () => {
+            Livewire.on('staff-deleted', ({ message }) => {
+                Swal.fire({
+                    icon: 'success',
+                    title: message,
+                    timerProgressBar: true,
+                    showConfirmButton: false,
+                    timer: 2000,
+                    didOpen: (toast) => {
+                        toast.onmouseenter = Swal.stopTimer;
+                        toast.onmouseleave = Swal.resumeTimer;
+                    }
+                });
+            });
+        });
+    </script>
+
+    <!-- ✅ SweetAlert Copy Staff Link Notifications -->
     <script>
         function copyLink(link) {
             if (navigator.clipboard && window.isSecureContext) {

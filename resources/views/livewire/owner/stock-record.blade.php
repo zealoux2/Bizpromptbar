@@ -918,7 +918,7 @@
         });
     </script>
 
-    <!-- ❌ SweetAlert Error Notifications -->
+    <!-- ❌ SweetAlert Error Notifications --> 
     <script>
        window.addEventListener('items_error', event => {
             Swal.fire({

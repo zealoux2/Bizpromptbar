@@ -13,6 +13,7 @@ class Bar extends Model
         'owner_id',
         'name',
         'subdomain',
+        'slug',
         'address',
         'phone_number',
         'logo',
