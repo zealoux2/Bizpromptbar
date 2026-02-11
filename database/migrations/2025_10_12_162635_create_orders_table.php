@@ -11,6 +11,7 @@ return new class extends Migration {
             $table->id();
             $table->foreignId('bar_id')->constrained('bars')->onDelete('cascade');
             $table->foreignId('staff_id')->nullable()->constrained('staff')->nullOnDelete();
+            $table->foreignId('table_id')->nullable()->constrained('table_qr_code')->nullOnDelete();
             $table->string('order_number')->unique();
             $table->enum('type', ['online', 'offline'])->default('online');
             $table->decimal('total_amount', 15, 2)->default(0);

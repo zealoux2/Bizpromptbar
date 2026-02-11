@@ -1,1040 +1,470 @@
 <!DOCTYPE html>
-<html lang="en" x-data="bizpromptApp()" x-init="initApp()">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BizPrompt - QR Code Management</title>
+    <title>Craft & Barrel Beer Bar | Checkout</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <link rel="stylesheet" href="main.css">
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        .beer-gradient {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 25%, #d97706 50%, #92400e 75%, #78350f 100%);
+        }
+        .beer-border {
+            border-image: linear-gradient(to right, #fbbf24, #92400e) 1;
+        }
+        .payment-card {
+            transition: all 0.3s ease;
+        }
+        .payment-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .payment-card.selected {
+            border-color: #d97706;
+            background-color: #fffbeb;
+        }
+    </style>
 </head>
-<body class="bg-gray-50">
-    <!-- Navigation -->
-    <nav class="bg-white shadow-lg no-print">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16">
-                <div class="flex items-center">
-                    <div class="flex-shrink-0 flex items-center">
-                        <i class="fas fa-qrcode text-2xl text-blue-600 mr-2"></i>
-                        <span class="text-xl font-bold text-gray-900">BizPrompt</span>
-                        <span class="ml-2 px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded-full">QR System</span>
+<body class="bg-amber-50 font-sans" x-data="checkoutApp()">
+    <div class="min-h-screen flex flex-col">
+        <!-- Header -->
+        <header class="beer-gradient py-6 px-4 md:px-8 shadow-lg">
+            <div class="container mx-auto flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <div class="w-10 h-10 rounded-full bg-amber-200 flex items-center justify-center">
+                        <i class="fas fa-beer text-amber-800 text-xl"></i>
                     </div>
-                    <div class="hidden md:ml-6 md:flex md:space-x-8">
-                        <a href="#" class="border-blue-500 text-gray-900 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
-                            Dashboard
-                        </a>
-                        <a href="#qr-codes" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
-                            QR Codes
-                        </a>
-                        <a href="#analytics" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
-                            Analytics
-                        </a>
-                        <a href="#settings" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
-                            Settings
-                        </a>
-                    </div>
+                    <h1 class="text-3xl md:text-4xl font-bold text-white font-playfair">Craft & Barrel</h1>
                 </div>
-                <div class="flex items-center">
-                    <div class="relative" x-data="{ open: false }">
-                        <button @click="open = !open" class="flex items-center space-x-2 text-gray-700 hover:text-gray-900">
-                            <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white">
-                                <span>A</span>
-                            </div>
-                            <span class="hidden md:inline">Admin</span>
-                            <i class="fas fa-chevron-down text-xs"></i>
-                        </button>
-                        <div x-show="open" @click.away="open = false" class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-10">
-                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Profile</a>
-                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Settings</a>
-                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Logout</a>
-                        </div>
-                    </div>
+                <div class="text-white text-right">
+                    <p class="text-amber-100">Beer Bar & Taproom</p>
+                    <p class="text-sm text-amber-200">Est. 2015</p>
                 </div>
             </div>
-        </div>
-    </nav>
+        </header>
 
-    <!-- Main Content -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <!-- System Mode Toggle -->
-        <div class="bg-white rounded-xl shadow-sm p-6 mb-8 border border-gray-200 no-print">
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between">
-                <div>
-                    <h2 class="text-lg font-semibold text-gray-900">QR System Mode</h2>
-                    <p class="text-gray-600 mt-1">Choose between Staff-based or Table-based QR codes</p>
-                </div>
-                <div class="mt-4 md:mt-0">
-                    <div class="flex items-center space-x-4">
-                        <div class="flex items-center">
-                            <span class="mr-3 text-sm font-medium text-gray-700">Current Mode:</span>
-                            <span x-text="systemMode" class="px-3 py-1 rounded-full text-sm font-semibold"
-                                  :class="systemMode === 'Staff Based' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'"></span>
-                        </div>
-                        <button @click="toggleSystemMode" 
-                                class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition duration-200 font-medium">
-                            Switch to <span x-text="systemMode === 'Staff Based' ? 'Table Based' : 'Staff Based'"></span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-            <div class="mt-4 p-4 bg-yellow-50 rounded-lg border border-yellow-200">
-                <div class="flex">
-                    <i class="fas fa-exclamation-circle text-yellow-500 mt-0.5 mr-3"></i>
-                    <p class="text-sm text-yellow-800">
-                        <span class="font-semibold">Note:</span> Switching modes will affect new QR code generation. 
-                        Existing QR codes will remain accessible but new ones will follow the selected mode.
-                    </p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Dashboard Stats -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            <div class="dashboard-stat bg-white rounded-xl shadow-sm p-6 border-l-4 border-blue-500">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-sm text-gray-600">Total QR Codes</p>
-                        <p class="text-3xl font-bold text-gray-900 mt-1">248</p>
-                    </div>
-                    <i class="fas fa-qrcode text-3xl text-blue-500 opacity-50"></i>
-                </div>
-                <div class="mt-4">
-                    <span class="text-sm text-green-600 font-medium">
-                        <i class="fas fa-arrow-up mr-1"></i>12% from last month
-                    </span>
-                </div>
-            </div>
-
-            <div class="dashboard-stat bg-white rounded-xl shadow-sm p-6 border-l-4 border-green-500">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-sm text-gray-600">Scans Today</p>
-                        <p class="text-3xl font-bold text-gray-900 mt-1">1,248</p>
-                    </div>
-                    <i class="fas fa-scan text-3xl text-green-500 opacity-50"></i>
-                </div>
-                <div class="mt-4">
-                    <span class="text-sm text-green-600 font-medium">
-                        <i class="fas fa-arrow-up mr-1"></i>24% from yesterday
-                    </span>
-                </div>
-            </div>
-
-            <div class="dashboard-stat bg-white rounded-xl shadow-sm p-6 border-l-4 border-purple-500">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-sm text-gray-600">Active <span x-text="systemMode === 'Staff Based' ? 'Staff' : 'Tables'"></span></p>
-                        <p class="text-3xl font-bold text-gray-900 mt-1" x-text="systemMode === 'Staff Based' ? '42' : '18'"></p>
-                    </div>
-                    <i :class="systemMode === 'Staff Based' ? 'fas fa-users text-purple-500' : 'fas fa-chair text-purple-500'"
-                       class="text-3xl opacity-50"></i>
-                </div>
-                <div class="mt-4">
-                    <span class="text-sm text-green-600 font-medium">
-                        <i class="fas fa-check-circle mr-1"></i>All active
-                    </span>
-                </div>
-            </div>
-
-            <div class="dashboard-stat bg-white rounded-xl shadow-sm p-6 border-l-4 border-red-500">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-sm text-gray-600">Inactive/Issues</p>
-                        <p class="text-3xl font-bold text-gray-900 mt-1">3</p>
-                    </div>
-                    <i class="fas fa-exclamation-triangle text-3xl text-red-500 opacity-50"></i>
-                </div>
-                <div class="mt-4">
-                    <span class="text-sm text-red-600 font-medium">
-                        <i class="fas fa-exclamation-circle mr-1"></i>Needs attention
-                    </span>
-                </div>
-            </div>
-        </div>
-
-        <!-- Search and Filter -->
-        <div class="bg-white rounded-xl shadow-sm p-6 mb-8 no-print">
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between space-y-4 md:space-y-0">
-                <div class="flex-1 md:mr-4">
-                    <div class="relative">
-                        <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
-                        <input type="text" 
-                               x-model="searchQuery" 
-                               @input="filterQRcodes"
-                               placeholder="Search QR codes by name, ID, or type..." 
-                               class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
-                    </div>
-                </div>
-                <div class="flex space-x-3">
-                    <select x-model="selectedStatus" @change="filterQRcodes" 
-                            class="border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
-                        <option value="all">All Status</option>
-                        <option value="active">Active</option>
-                        <option value="inactive">Inactive</option>
-                        <option value="pending">Pending</option>
-                    </select>
-                    <button @click="showCreateModal = true"
-                            class="px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition duration-200 font-medium">
-                        <i class="fas fa-plus mr-2"></i>Create New QR
-                    </button>
-                </div>
-            </div>
-            <div class="mt-4 flex flex-wrap gap-2">
-                <button @click="setFilterType('all')" :class="filterType === 'all' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800'"
-                        class="px-3 py-1.5 rounded-full text-sm font-medium transition duration-200">
-                    All QR Codes
-                </button>
-                <button @click="setFilterType('staff')" :class="filterType === 'staff' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'"
-                        class="px-3 py-1.5 rounded-full text-sm font-medium transition duration-200">
-                    Staff QR Codes
-                </button>
-                <button @click="setFilterType('table')" :class="filterType === 'table' ? 'bg-purple-100 text-purple-800' : 'bg-gray-100 text-gray-800'"
-                        class="px-3 py-1.5 rounded-full text-sm font-medium transition duration-200">
-                    Table QR Codes
-                </button>
-                <button @click="setFilterType('recent')" :class="filterType === 'recent' ? 'bg-yellow-100 text-yellow-800' : 'bg-gray-100 text-gray-800'"
-                        class="px-3 py-1.5 rounded-full text-sm font-medium transition duration-200">
-                    Recently Scanned
-                </button>
-            </div>
-        </div>
-
-        <!-- QR Codes Grid -->
-        <div id="qr-codes">
-            <h2 class="text-2xl font-bold text-gray-900 mb-6">QR Codes Management</h2>
-            <div class="qr-grid mb-12">
-                <template x-for="qr in filteredQRcodes" :key="qr.id">
-                    <div class="qr-card bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-                        <div class="p-6">
-                            <div class="flex justify-between items-start mb-4">
-                                <div>
-                                    <div class="flex items-center space-x-2">
-                                        <span class="px-2 py-1 rounded-full text-xs font-semibold"
-                                              :class="qr.type === 'staff' ? 'bg-green-100 text-green-800' : 'bg-purple-100 text-purple-800'">
-                                            <i :class="qr.type === 'staff' ? 'fas fa-user mr-1' : 'fas fa-chair mr-1'"></i>
-                                            <span x-text="qr.type === 'staff' ? 'Staff' : 'Table'"></span>
-                                        </span>
-                                        <span class="px-2 py-1 rounded-full text-xs font-semibold"
-                                              :class="qr.status === 'active' ? 'status-active' : qr.status === 'inactive' ? 'status-inactive' : 'status-pending'">
-                                            <span x-text="qr.status.charAt(0).toUpperCase() + qr.status.slice(1)"></span>
-                                        </span>
+        <!-- Main Content -->
+        <main class="flex-grow container mx-auto py-8 px-4 md:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Left Column - Order Summary -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white rounded-2xl shadow-xl p-6 mb-8">
+                        <h2 class="text-2xl font-bold text-amber-900 mb-6 pb-4 border-b border-amber-100 flex items-center">
+                            <i class="fas fa-beer mr-3 text-amber-600"></i>
+                            Your Beer Selection
+                        </h2>
+                        
+                        <!-- Cart Items -->
+                        <div class="space-y-6">
+                            <template x-for="item in cart" :key="item.id">
+                                <div class="flex items-center p-4 rounded-xl border border-amber-100 bg-amber-50/50">
+                                    <div class="w-16 h-16 rounded-lg bg-amber-200 flex items-center justify-center mr-4">
+                                        <i class="fas fa-beer text-amber-800 text-2xl"></i>
                                     </div>
-                                    <h3 class="text-lg font-semibold text-gray-900 mt-2" x-text="qr.name"></h3>
-                                    <p class="text-sm text-gray-600 mt-1" x-text="qr.description"></p>
-                                </div>
-                                <div class="relative" x-data="{ optionsOpen: false }">
-                                    <button @click="optionsOpen = !optionsOpen" 
-                                            class="text-gray-400 hover:text-gray-600 p-1">
-                                        <i class="fas fa-ellipsis-v"></i>
-                                    </button>
-                                    <div x-show="optionsOpen" @click.away="optionsOpen = false"
-                                         class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-10 border border-gray-200">
-                                        <a href="#" @click.prevent="viewQRDetails(qr)" 
-                                           class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                                            <i class="fas fa-eye mr-2"></i>View Details
-                                        </a>
-                                        <a href="#" @click.prevent="editQR(qr)" 
-                                           class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                                            <i class="fas fa-edit mr-2"></i>Edit
-                                        </a>
-                                        <a href="#" @click.prevent="downloadQR(qr)" 
-                                           class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                                            <i class="fas fa-download mr-2"></i>Download QR
-                                        </a>
-                                        <a href="#" @click.prevent="toggleQRStatus(qr)" 
-                                           class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                                            <i :class="qr.status === 'active' ? 'fas fa-pause mr-2' : 'fas fa-play mr-2'"></i>
-                                            <span x-text="qr.status === 'active' ? 'Deactivate' : 'Activate'"></span>
-                                        </a>
-                                        <hr class="border-gray-200">
-                                        <a href="#" @click.prevent="deleteQR(qr)" 
-                                           class="block px-4 py-2 text-sm text-red-600 hover:bg-red-50">
-                                            <i class="fas fa-trash mr-2"></i>Delete
-                                        </a>
+                                    <div class="flex-grow">
+                                        <h3 class="font-bold text-lg text-amber-900" x-text="item.name"></h3>
+                                        <p class="text-amber-700 text-sm" x-text="item.description"></p>
+                                        <div class="flex items-center mt-2">
+                                            <span class="text-amber-800 font-bold" x-text="formatCurrency(item.price)"></span>
+                                            <span class="mx-2 text-amber-500">•</span>
+                                            <span class="text-amber-700" x-text="item.abv + '% ABV'"></span>
+                                            <span class="mx-2 text-amber-500">•</span>
+                                            <span class="text-amber-700" x-text="item.style"></span>
+                                        </div>
                                     </div>
-                                </div>
-                            </div>
-
-                            <!-- QR Code Display -->
-                            <div class="flex justify-center mb-4">
-                                <div class="qr-code-container border border-gray-200">
-                                    <!-- This would be replaced with actual QR code image -->
-                                    <div class="w-48 h-48 bg-gradient-to-br from-blue-50 to-gray-100 flex items-center justify-center">
-                                        <div class="text-center">
-                                            <div class="text-4xl mb-2">
-                                                <i class="fas fa-qrcode"></i>
-                                            </div>
-                                            <div class="text-xs text-gray-600 font-mono" x-text="qr.code"></div>
+                                    <div class="flex items-center space-x-4">
+                                        <!-- Quantity Controls -->
+                                        <div class="flex items-center space-x-2">
+                                            <button 
+                                                @click="decrementQuantity(item.id)"
+                                                class="w-8 h-8 rounded-full bg-amber-200 text-amber-800 flex items-center justify-center hover:bg-amber-300 transition"
+                                            >
+                                                <i class="fas fa-minus"></i>
+                                            </button>
+                                            <span class="font-bold text-lg w-8 text-center" x-text="item.quantity"></span>
+                                            <button 
+                                                @click="incrementQuantity(item.id)"
+                                                class="w-8 h-8 rounded-full bg-amber-600 text-white flex items-center justify-center hover:bg-amber-700 transition"
+                                            >
+                                                <i class="fas fa-plus"></i>
+                                            </button>
+                                        </div>
+                                        
+                                        <!-- Item Total -->
+                                        <div class="text-right min-w-24">
+                                            <p class="text-amber-900 font-bold text-lg" x-text="formatCurrency(item.price * item.quantity)"></p>
+                                            <button 
+                                                @click="removeItem(item.id)"
+                                                class="text-amber-600 hover:text-amber-800 text-sm transition"
+                                            >
+                                                <i class="fas fa-trash-alt mr-1"></i> Remove
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
+                            </template>
+                        </div>
+                        
+                        <!-- Empty Cart Message -->
+                        <div x-show="cart.length === 0" class="text-center py-12">
+                            <div class="w-20 h-20 mx-auto rounded-full bg-amber-100 flex items-center justify-center mb-4">
+                                <i class="fas fa-beer text-amber-500 text-3xl"></i>
                             </div>
-
-                            <!-- QR Info -->
-                            <div class="space-y-3">
-                                <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600">QR ID:</span>
-                                    <span class="font-mono font-medium" x-text="qr.id"></span>
-                                </div>
-                                <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600">Created:</span>
-                                    <span x-text="qr.createdAt"></span>
-                                </div>
-                                <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600">Total Scans:</span>
-                                    <span class="font-semibold" x-text="qr.scanCount"></span>
-                                </div>
-                                <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600">Last Scan:</span>
-                                    <span x-text="qr.lastScan || 'Never'"></span>
-                                </div>
-                            </div>
-
-                            <!-- Action Buttons -->
-                            <div class="mt-6 flex space-x-2">
-                                <button @click="viewQRDetails(qr)"
-                                        class="flex-1 px-3 py-2 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition duration-200 text-sm font-medium">
-                                    <i class="fas fa-chart-bar mr-1"></i> Analytics
-                                </button>
-                                <button @click="showScanHistory(qr)"
-                                        class="flex-1 px-3 py-2 bg-gray-50 text-gray-700 rounded-lg hover:bg-gray-100 transition duration-200 text-sm font-medium">
-                                    <i class="fas fa-history mr-1"></i> History
-                                </button>
-                            </div>
+                            <h3 class="text-xl font-bold text-amber-800 mb-2">Your cart is empty</h3>
+                            <p class="text-amber-600">Add some delicious craft beers to get started!</p>
                         </div>
                     </div>
-                </template>
-            </div>
-        </div>
-
-        <!-- Analytics Section -->
-        <div id="analytics" class="mb-12">
-            <h2 class="text-2xl font-bold text-gray-900 mb-6">Scan Analytics</h2>
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <div class="bg-white rounded-xl shadow-sm p-6">
-                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Scans Over Time</h3>
-                    <div class="h-64 flex items-center justify-center border border-dashed border-gray-300 rounded-lg">
-                        <p class="text-gray-500">Chart showing scan trends over time</p>
+                    
+                    <!-- Order Notes -->
+                    <div class="bg-white rounded-2xl shadow-xl p-6">
+                        <h2 class="text-2xl font-bold text-amber-900 mb-4 flex items-center">
+                            <i class="fas fa-edit mr-3 text-amber-600"></i>
+                            Order Instructions
+                        </h2>
+                        <textarea 
+                            x-model="orderNotes"
+                            class="w-full h-32 p-4 border border-amber-200 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                            placeholder="Any special instructions for your order? (e.g., allergies, serving preferences, glass type)"
+                        ></textarea>
                     </div>
                 </div>
-                <div class="bg-white rounded-xl shadow-sm p-6">
-                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Scan Distribution by Type</h3>
-                    <div class="h-64 flex items-center justify-center border border-dashed border-gray-300 rounded-lg">
-                        <p class="text-gray-500">Pie chart showing staff vs table scans</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Recent Scans Table -->
-        <div class="bg-white rounded-xl shadow-sm overflow-hidden mb-12">
-            <div class="px-6 py-4 border-b border-gray-200">
-                <h3 class="text-lg font-semibold text-gray-900">Recent Scan Activity</h3>
-            </div>
-            <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200">
-                    <thead class="bg-gray-50">
-                        <tr>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">QR Code</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Scanned At</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Device</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Location</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody class="bg-white divide-y divide-gray-200">
-                        <template x-for="scan in recentScans" :key="scan.id">
-                            <tr>
-                                <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="flex items-center">
-                                        <div class="flex-shrink-0 h-10 w-10 bg-gray-100 rounded-lg flex items-center justify-center">
-                                            <i class="fas fa-qrcode text-gray-600"></i>
-                                        </div>
-                                        <div class="ml-4">
-                                            <div class="text-sm font-medium text-gray-900" x-text="scan.qrName"></div>
-                                            <div class="text-sm text-gray-500" x-text="scan.qrId"></div>
-                                        </div>
+                
+                <!-- Right Column - Payment & Totals -->
+                <div class="lg:col-span-1">
+                    <div class="sticky top-8">
+                        <!-- Order Summary -->
+                        <div class="bg-white rounded-2xl shadow-xl p-6 mb-6">
+                            <h2 class="text-2xl font-bold text-amber-900 mb-6 pb-4 border-b border-amber-100 flex items-center">
+                                <i class="fas fa-receipt mr-3 text-amber-600"></i>
+                                Order Summary
+                            </h2>
+                            
+                            <!-- Totals -->
+                            <div class="space-y-4 mb-6">
+                                <div class="flex justify-between">
+                                    <span class="text-amber-700">Subtotal</span>
+                                    <span class="font-medium" x-text="formatCurrency(subtotal)"></span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-amber-700">Service Fee (5%)</span>
+                                    <span class="font-medium" x-text="formatCurrency(serviceFee)"></span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-amber-700">Tax (8.5%)</span>
+                                    <span class="font-medium" x-text="formatCurrency(tax)"></span>
+                                </div>
+                                <div class="pt-4 border-t border-amber-100">
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-xl font-bold text-amber-900">Total</span>
+                                        <span class="text-2xl font-bold beer-gradient bg-clip-text text-transparent" x-text="formatCurrency(total)"></span>
                                     </div>
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap">
-                                    <span class="px-2 py-1 text-xs rounded-full"
-                                          :class="scan.type === 'staff' ? 'bg-green-100 text-green-800' : 'bg-purple-100 text-purple-800'">
-                                        <i :class="scan.type === 'staff' ? 'fas fa-user mr-1' : 'fas fa-chair mr-1'"></i>
-                                        <span x-text="scan.type.charAt(0).toUpperCase() + scan.type.slice(1)"></span>
-                                    </span>
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900" x-text="scan.scannedAt"></td>
-                                <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="text-sm text-gray-900" x-text="scan.device"></div>
-                                    <div class="text-sm text-gray-500" x-text="scan.browser"></div>
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500" x-text="scan.location || 'Unknown'"></td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                    <a href="#" @click.prevent="viewScanDetails(scan)" class="text-blue-600 hover:text-blue-900">View Details</a>
-                                </td>
-                            </tr>
-                        </template>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modals -->
-    <!-- Create QR Modal -->
-    <div x-show="showCreateModal" class="fixed inset-0 z-50 overflow-y-auto" style="display: none;">
-        <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-            <div class="fixed inset-0 transition-opacity" aria-hidden="true">
-                <div class="absolute inset-0 bg-gray-500 opacity-75"></div>
-            </div>
-            <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
-                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-                    <div class="sm:flex sm:items-start">
-                        <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-blue-100 sm:mx-0 sm:h-10 sm:w-10">
-                            <i class="fas fa-plus text-blue-600"></i>
-                        </div>
-                        <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
-                            <h3 class="text-lg leading-6 font-medium text-gray-900">
-                                Create New QR Code
-                            </h3>
-                            <div class="mt-2">
-                                <p class="text-sm text-gray-500">
-                                    Create a new QR code for <span x-text="systemMode === 'Staff Based' ? 'a staff member' : 'a table'"></span>.
-                                </p>
+                                </div>
                             </div>
-                        </div>
-                    </div>
-                    <div class="mt-6 space-y-4">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">
-                                <span x-text="systemMode === 'Staff Based' ? 'Staff Name' : 'Table Name/Number'"></span>
-                            </label>
-                            <input type="text" x-model="newQR.name"
-                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-                                   :placeholder="systemMode === 'Staff Based' ? 'Enter staff name' : 'Enter table name/number'">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Description (Optional)</label>
-                            <textarea x-model="newQR.description"
-                                      rows="2"
-                                      class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-                                      placeholder="Enter description..."></textarea>
-                        </div>
-                        <div x-show="systemMode === 'Staff Based'">
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Staff Role</label>
-                            <input type="text" x-model="newQR.role"
-                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-                                   placeholder="Enter staff role">
-                        </div>
-                        <div x-show="systemMode === 'Table Based'">
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Capacity</label>
-                            <input type="number" x-model="newQR.capacity"
-                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-                                   placeholder="Enter table capacity">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
-                            <select x-model="newQR.status"
-                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
-                                <option value="active">Active</option>
-                                <option value="inactive">Inactive</option>
-                                <option value="pending">Pending</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-                <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-                    <button @click="createQR" type="button"
-                            class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm">
-                        Create QR Code
-                    </button>
-                    <button @click="showCreateModal = false" type="button"
-                            class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
-                        Cancel
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- QR Details Modal -->
-    <div x-show="showDetailsModal" class="fixed inset-0 z-50 overflow-y-auto" style="display: none;">
-        <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-            <div class="fixed inset-0 transition-opacity" aria-hidden="true">
-                <div class="absolute inset-0 bg-gray-500 opacity-75"></div>
-            </div>
-            <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full">
-                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-                    <div class="sm:flex sm:items-start">
-                        <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
-                            <div class="flex justify-between items-start">
-                                <h3 class="text-lg leading-6 font-medium text-gray-900">
-                                    QR Code Details
+                            
+                            <!-- Payment Methods -->
+                            <div class="mb-8">
+                                <h3 class="text-lg font-bold text-amber-900 mb-4 flex items-center">
+                                    <i class="fas fa-credit-card mr-3 text-amber-600"></i>
+                                    Payment Method
                                 </h3>
-                                <button @click="showDetailsModal = false" class="text-gray-400 hover:text-gray-600">
-                                    <i class="fas fa-times"></i>
+                                
+                                <div class="space-y-4">
+                                    <!-- Credit Card Option -->
+                                    <div 
+                                        @click="paymentMethod = 'credit_card'"
+                                        :class="{'selected': paymentMethod === 'credit_card'}"
+                                        class="payment-card border-2 border-amber-100 rounded-xl p-4 cursor-pointer"
+                                    >
+                                        <div class="flex items-center">
+                                            <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center mr-3">
+                                                <i class="fas fa-credit-card text-amber-700"></i>
+                                            </div>
+                                            <div class="flex-grow">
+                                                <p class="font-bold text-amber-900">Credit/Debit Card</p>
+                                                <p class="text-sm text-amber-600">Pay with Visa, Mastercard, or Amex</p>
+                                            </div>
+                                            <div class="w-6 h-6 rounded-full border-2 border-amber-300 flex items-center justify-center">
+                                                <div x-show="paymentMethod === 'credit_card'" class="w-3 h-3 rounded-full bg-amber-600"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- PayPal Option -->
+                                    <div 
+                                        @click="paymentMethod = 'paypal'"
+                                        :class="{'selected': paymentMethod === 'paypal'}"
+                                        class="payment-card border-2 border-amber-100 rounded-xl p-4 cursor-pointer"
+                                    >
+                                        <div class="flex items-center">
+                                            <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center mr-3">
+                                                <i class="fab fa-paypal text-blue-700"></i>
+                                            </div>
+                                            <div class="flex-grow">
+                                                <p class="font-bold text-amber-900">PayPal</p>
+                                                <p class="text-sm text-amber-600">Secured by PayPal</p>
+                                            </div>
+                                            <div class="w-6 h-6 rounded-full border-2 border-amber-300 flex items-center justify-center">
+                                                <div x-show="paymentMethod === 'paypal'" class="w-3 h-3 rounded-full bg-amber-600"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Cash Option -->
+                                    <div 
+                                        @click="paymentMethod = 'cash'"
+                                        :class="{'selected': paymentMethod === 'cash'}"
+                                        class="payment-card border-2 border-amber-100 rounded-xl p-4 cursor-pointer"
+                                    >
+                                        <div class="flex items-center">
+                                            <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center mr-3">
+                                                <i class="fas fa-money-bill-wave text-green-700"></i>
+                                            </div>
+                                            <div class="flex-grow">
+                                                <p class="font-bold text-amber-900">Cash at Bar</p>
+                                                <p class="text-sm text-amber-600">Pay when you receive your order</p>
+                                            </div>
+                                            <div class="w-6 h-6 rounded-full border-2 border-amber-300 flex items-center justify-center">
+                                                <div x-show="paymentMethod === 'cash'" class="w-3 h-3 rounded-full bg-amber-600"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Card Details (shown when credit card selected) -->
+                                <div x-show="paymentMethod === 'credit_card'" class="mt-6 p-4 bg-amber-50 rounded-xl">
+                                    <div class="grid grid-cols-2 gap-4 mb-4">
+                                        <div>
+                                            <label class="block text-sm font-medium text-amber-700 mb-1">Card Number</label>
+                                            <input type="text" class="w-full p-3 border border-amber-200 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent" placeholder="1234 5678 9012 3456">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-amber-700 mb-1">Expiry Date</label>
+                                            <input type="text" class="w-full p-3 border border-amber-200 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent" placeholder="MM/YY">
+                                        </div>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-sm font-medium text-amber-700 mb-1">CVC</label>
+                                            <input type="text" class="w-full p-3 border border-amber-200 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent" placeholder="123">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-amber-700 mb-1">Postal Code</label>
+                                            <input type="text" class="w-full p-3 border border-amber-200 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent" placeholder="90210">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Checkout Button -->
+                            <button 
+                                @click="processCheckout"
+                                :disabled="cart.length === 0"
+                                :class="{'opacity-50 cursor-not-allowed': cart.length === 0, 'beer-gradient hover:opacity-90': cart.length > 0}"
+                                class="w-full py-4 rounded-xl text-white font-bold text-lg shadow-lg transition-all duration-300 flex items-center justify-center"
+                            >
+                                <i class="fas fa-beer mr-3"></i>
+                                <span x-text="cart.length === 0 ? 'Add Items to Checkout' : 'Complete Order - ' + formatCurrency(total)"></span>
+                            </button>
+                            
+                            <p class="text-center text-amber-600 text-sm mt-4">
+                                <i class="fas fa-lock mr-1"></i> Your payment is secure and encrypted
+                            </p>
+                        </div>
+                        
+                        <!-- Promo Code -->
+                        <div class="bg-white rounded-2xl shadow-xl p-6">
+                            <h3 class="text-lg font-bold text-amber-900 mb-3 flex items-center">
+                                <i class="fas fa-tag mr-3 text-amber-600"></i>
+                                Promo Code
+                            </h3>
+                            <div class="flex">
+                                <input 
+                                    x-model="promoCode"
+                                    type="text" 
+                                    class="flex-grow p-3 border border-amber-200 rounded-l-xl focus:ring-2 focus:ring-amber-500 focus:border-transparent" 
+                                    placeholder="Enter promo code"
+                                >
+                                <button 
+                                    @click="applyPromoCode"
+                                    class="bg-amber-600 text-white px-5 rounded-r-xl font-medium hover:bg-amber-700 transition"
+                                >
+                                    Apply
                                 </button>
                             </div>
-                            <div class="mt-6">
-                                <!-- QR Details Content -->
-                                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                                    <div>
-                                        <div class="flex justify-center mb-6">
-                                            <div class="qr-code-container border border-gray-200">
-                                                <div class="w-64 h-64 bg-gradient-to-br from-blue-50 to-gray-100 flex items-center justify-center">
-                                                    <div class="text-center">
-                                                        <div class="text-5xl mb-3">
-                                                            <i class="fas fa-qrcode"></i>
-                                                        </div>
-                                                        <div class="text-sm text-gray-600 font-mono" x-text="selectedQR.code"></div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="space-y-4">
-                                            <div class="flex items-center space-x-2">
-                                                <span class="text-gray-600">Status:</span>
-                                                <span class="px-2 py-1 rounded-full text-xs font-semibold"
-                                                      :class="selectedQR.status === 'active' ? 'status-active' : selectedQR.status === 'inactive' ? 'status-inactive' : 'status-pending'">
-                                                    <span x-text="selectedQR.status.charAt(0).toUpperCase() + selectedQR.status.slice(1)"></span>
-                                                </span>
-                                            </div>
-                                            <div>
-                                                <h4 class="font-medium text-gray-700 mb-2">QR Code URL:</h4>
-                                                <div class="flex items-center space-x-2">
-                                                    <input type="text" readonly 
-                                                           x-model="selectedQR.url"
-                                                           class="flex-1 px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-sm font-mono">
-                                                    <button @click="copyToClipboard(selectedQR.url)"
-                                                            class="px-3 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 text-sm">
-                                                        <i class="fas fa-copy"></i>
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <div class="space-y-4">
-                                            <div>
-                                                <h4 class="font-medium text-gray-700">Basic Information</h4>
-                                                <dl class="mt-2 space-y-2">
-                                                    <div class="flex justify-between">
-                                                        <dt class="text-sm text-gray-600">Type:</dt>
-                                                        <dd class="text-sm font-medium" x-text="selectedQR.type === 'staff' ? 'Staff QR Code' : 'Table QR Code'"></dd>
-                                                    </div>
-                                                    <div class="flex justify-between">
-                                                        <dt class="text-sm text-gray-600">Created:</dt>
-                                                        <dd class="text-sm font-medium" x-text="selectedQR.createdAt"></dd>
-                                                    </div>
-                                                    <div class="flex justify-between">
-                                                        <dt class="text-sm text-gray-600">Last Updated:</dt>
-                                                        <dd class="text-sm font-medium" x-text="selectedQR.updatedAt || 'Never'"></dd>
-                                                    </div>
-                                                    <div class="flex justify-between">
-                                                        <dt class="text-sm text-gray-600">Total Scans:</dt>
-                                                        <dd class="text-sm font-medium" x-text="selectedQR.scanCount"></dd>
-                                                    </div>
-                                                    <div class="flex justify-between">
-                                                        <dt class="text-sm text-gray-600">Last Scan:</dt>
-                                                        <dd class="text-sm font-medium" x-text="selectedQR.lastScan || 'Never'"></dd>
-                                                    </div>
-                                                </dl>
-                                            </div>
-                                            <div x-show="selectedQR.type === 'staff'">
-                                                <h4 class="font-medium text-gray-700">Staff Information</h4>
-                                                <dl class="mt-2 space-y-2">
-                                                    <div class="flex justify-between">
-                                                        <dt class="text-sm text-gray-600">Role:</dt>
-                                                        <dd class="text-sm font-medium" x-text="selectedQR.role || 'Not specified'"></dd>
-                                                    </div>
-                                                    <div class="flex justify-between">
-                                                        <dt class="text-sm text-gray-600">Department:</dt>
-                                                        <dd class="text-sm font-medium" x-text="selectedQR.department || 'Not specified'"></dd>
-                                                    </div>
-                                                </dl>
-                                            </div>
-                                            <div x-show="selectedQR.type === 'table'">
-                                                <h4 class="font-medium text-gray-700">Table Information</h4>
-                                                <dl class="mt-2 space-y-2">
-                                                    <div class="flex justify-between">
-                                                        <dt class="text-sm text-gray-600">Capacity:</dt>
-                                                        <dd class="text-sm font-medium" x-text="selectedQR.capacity || 'Not specified'"></dd>
-                                                    </div>
-                                                    <div class="flex justify-between">
-                                                        <dt class="text-sm text-gray-600">Location:</dt>
-                                                        <dd class="text-sm font-medium" x-text="selectedQR.location || 'Not specified'"></dd>
-                                                    </div>
-                                                </dl>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <!-- Scan History -->
-                                <div class="mt-8">
-                                    <h4 class="font-medium text-gray-700 mb-4">Recent Scan History</h4>
-                                    <div class="overflow-x-auto">
-                                        <table class="min-w-full divide-y divide-gray-200">
-                                            <thead class="bg-gray-50">
-                                                <tr>
-                                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Time</th>
-                                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Device</th>
-                                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Location</th>
-                                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">IP Address</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody class="bg-white divide-y divide-gray-200">
-                                                <template x-for="scan in selectedQR.scanHistory || []" :key="scan.id">
-                                                    <tr>
-                                                        <td class="px-4 py-2 text-sm" x-text="scan.time"></td>
-                                                        <td class="px-4 py-2 text-sm" x-text="scan.device"></td>
-                                                        <td class="px-4 py-2 text-sm" x-text="scan.location || 'Unknown'"></td>
-                                                        <td class="px-4 py-2 text-sm font-mono" x-text="scan.ip"></td>
-                                                    </tr>
-                                                </template>
-                                                <tr x-show="!selectedQR.scanHistory || selectedQR.scanHistory.length === 0">
-                                                    <td colspan="4" class="px-4 py-8 text-center text-gray-500">
-                                                        No scan history available
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
+                            <p x-show="promoApplied" class="text-green-600 text-sm mt-2">
+                                <i class="fas fa-check-circle mr-1"></i> Promo code applied successfully!
+                            </p>
                         </div>
                     </div>
                 </div>
-                <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-                    <button @click="downloadQR(selectedQR)" 
-                            class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm">
-                        <i class="fas fa-download mr-2"></i> Download QR
-                    </button>
-                    <button @click="showDetailsModal = false" 
-                            class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
-                        Close
-                    </button>
+            </div>
+        </main>
+        
+        <!-- Footer -->
+        <footer class="bg-amber-900 text-amber-100 py-6 px-4 md:px-8">
+            <div class="container mx-auto">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <div class="mb-4 md:mb-0">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-8 h-8 rounded-full bg-amber-700 flex items-center justify-center">
+                                <i class="fas fa-beer text-amber-200"></i>
+                            </div>
+                            <h2 class="text-xl font-bold">Craft & Barrel</h2>
+                        </div>
+                        <p class="text-amber-300 text-sm mt-2">123 Brewery Street, Hopsville, HV 12345</p>
+                    </div>
+                    <div class="text-center md:text-right">
+                        <p class="text-amber-300"><i class="fas fa-phone mr-2"></i> (555) 123-BEER</p>
+                        <p class="text-amber-300 text-sm mt-1">© 2023 Craft & Barrel Beer Bar. Must be 21+ to purchase.</p>
+                    </div>
                 </div>
             </div>
-        </div>
+        </footer>
     </div>
-
-    <!-- Settings Section -->
-    <div id="settings" class="bg-white rounded-xl shadow-sm p-6 mb-12 mt-12">
-        <h2 class="text-2xl font-bold text-gray-900 mb-6">QR System Settings</h2>
-        <div class="space-y-6">
-            <div>
-                <h3 class="text-lg font-semibold text-gray-900 mb-4">QR Code Configuration</h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">QR Code Size</label>
-                        <select class="w-full px-3 py-2 border border-gray-300 rounded-lg">
-                            <option>Small (200x200)</option>
-                            <option selected>Medium (300x300)</option>
-                            <option>Large (400x400)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Color Theme</label>
-                        <select class="w-full px-3 py-2 border border-gray-300 rounded-lg">
-                            <option selected>Default (Black & White)</option>
-                            <option>Brand Colors</option>
-                            <option>Custom</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-            <div>
-                <h3 class="text-lg font-semibold text-gray-900 mb-4">Scan Behavior</h3>
-                <div class="space-y-4">
-                    <div class="flex items-center">
-                        <input type="checkbox" id="redirect" class="h-4 w-4 text-blue-600 rounded">
-                        <label for="redirect" class="ml-2 text-sm text-gray-700">Redirect to custom URL after scan</label>
-                    </div>
-                    <div class="flex items-center">
-                        <input type="checkbox" id="notifications" class="h-4 w-4 text-blue-600 rounded" checked>
-                        <label for="notifications" class="ml-2 text-sm text-gray-700">Send notifications for new scans</label>
-                    </div>
-                    <div class="flex items-center">
-                        <input type="checkbox" id="analytics" class="h-4 w-4 text-blue-600 rounded" checked>
-                        <label for="analytics" class="ml-2 text-sm text-gray-700">Collect scan analytics</label>
-                    </div>
-                </div>
-            </div>
-            <div>
-                <h3 class="text-lg font-semibold text-gray-900 mb-4">Auto-Expiry Settings</h3>
-                <div class="flex items-center space-x-4">
-                    <div class="flex-1">
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Expire QR codes after</label>
-                        <select class="w-full px-3 py-2 border border-gray-300 rounded-lg">
-                            <option value="">Never</option>
-                            <option value="7">7 days</option>
-                            <option value="30" selected>30 days</option>
-                            <option value="90">90 days</option>
-                            <option value="365">1 year</option>
-                        </select>
-                    </div>
-                    <div class="flex-1">
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Action on expiry</label>
-                        <select class="w-full px-3 py-2 border border-gray-300 rounded-lg">
-                            <option selected>Deactivate</option>
-                            <option>Delete automatically</option>
-                            <option>Send notification only</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-            <div class="pt-4 border-t border-gray-200">
-                <button class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition duration-200">
-                    Save Settings
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Footer -->
-    <footer class="bg-white border-t border-gray-200 py-8 mt-12 no-print">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col md:flex-row justify-between items-center">
-                <div class="mb-4 md:mb-0">
-                    <div class="flex items-center">
-                        <i class="fas fa-qrcode text-2xl text-blue-600 mr-2"></i>
-                        <span class="text-xl font-bold text-gray-900">BizPrompt</span>
-                    </div>
-                    <p class="text-gray-600 text-sm mt-2">Multi-tenant QR Code Management System</p>
-                </div>
-                <div class="text-sm text-gray-600">
-                    <p>© 2024 BizPrompt. All rights reserved.</p>
-                    <p class="mt-1">Version 2.1.0</p>
-                </div>
-            </div>
-        </div>
-    </footer>
 
     <script>
-        function bizpromptApp() {
-            return {
-                // App State
-                systemMode: 'Staff Based',
-                showCreateModal: false,
-                showDetailsModal: false,
-                searchQuery: '',
-                selectedStatus: 'all',
-                filterType: 'all',
-                selectedQR: {},
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('checkoutApp', () => ({
+                cart: [
+                    {
+                        id: 1,
+                        name: "Hazy IPA",
+                        description: "Juicy, tropical, and hazy with notes of citrus and mango",
+                        price: 8.50,
+                        quantity: 2,
+                        abv: 6.8,
+                        style: "New England IPA"
+                    },
+                    {
+                        id: 2,
+                        name: "Amber Ale",
+                        description: "Caramel malt backbone with balanced hop bitterness",
+                        price: 7.00,
+                        quantity: 1,
+                        abv: 5.5,
+                        style: "American Amber"
+                    },
+                    {
+                        id: 3,
+                        name: "Stout",
+                        description: "Rich, dark roast with chocolate and coffee notes",
+                        price: 9.00,
+                        quantity: 1,
+                        abv: 7.2,
+                        style: "Imperial Stout"
+                    },
+                    {
+                        id: 4,
+                        name: "Pilsner",
+                        description: "Crisp, clean, and refreshing with a floral hop aroma",
+                        price: 6.50,
+                        quantity: 3,
+                        abv: 5.0,
+                        style: "Czech Pilsner"
+                    }
+                ],
+                paymentMethod: 'credit_card',
+                orderNotes: '',
+                promoCode: '',
+                promoApplied: false,
                 
-                // New QR Code Data
-                newQR: {
-                    name: '',
-                    description: '',
-                    role: '',
-                    capacity: '',
-                    status: 'active'
+                // Computed properties
+                get subtotal() {
+                    return this.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
                 },
                 
-                // Sample Data
-                qrCodes: [
-                    {
-                        id: 'QR-001',
-                        name: 'John Smith',
-                        type: 'staff',
-                        description: 'Lead Sales Representative',
-                        code: 'bizprompt/staff/001',
-                        status: 'active',
-                        createdAt: '2024-01-15',
-                        scanCount: 245,
-                        lastScan: '2024-03-20 14:30',
-                        role: 'Sales Manager',
-                        department: 'Sales',
-                        url: 'https://bizprompt.com/qr/staff/001'
-                    },
-                    {
-                        id: 'QR-002',
-                        name: 'Table 1',
-                        type: 'table',
-                        description: 'Main dining area table',
-                        code: 'bizprompt/table/001',
-                        status: 'active',
-                        createdAt: '2024-01-10',
-                        scanCount: 189,
-                        lastScan: '2024-03-20 12:45',
-                        capacity: 4,
-                        location: 'Main Hall',
-                        url: 'https://bizprompt.com/qr/table/001'
-                    },
-                    {
-                        id: 'QR-003',
-                        name: 'Sarah Johnson',
-                        type: 'staff',
-                        description: 'Customer Service Specialist',
-                        code: 'bizprompt/staff/002',
-                        status: 'active',
-                        createdAt: '2024-02-01',
-                        scanCount: 156,
-                        lastScan: '2024-03-19 16:20',
-                        role: 'Customer Service',
-                        department: 'Support',
-                        url: 'https://bizprompt.com/qr/staff/002'
-                    },
-                    {
-                        id: 'QR-004',
-                        name: 'Table 2',
-                        type: 'table',
-                        description: 'Window side table',
-                        code: 'bizprompt/table/002',
-                        status: 'inactive',
-                        createdAt: '2024-01-12',
-                        scanCount: 134,
-                        lastScan: '2024-03-18 19:15',
-                        capacity: 2,
-                        location: 'Window Side',
-                        url: 'https://bizprompt.com/qr/table/002'
-                    },
-                    {
-                        id: 'QR-005',
-                        name: 'Michael Chen',
-                        type: 'staff',
-                        description: 'Technical Support Engineer',
-                        code: 'bizprompt/staff/003',
-                        status: 'pending',
-                        createdAt: '2024-03-01',
-                        scanCount: 45,
-                        lastScan: '2024-03-20 10:15',
-                        role: 'Technical Support',
-                        department: 'IT',
-                        url: 'https://bizprompt.com/qr/staff/003'
-                    },
-                    {
-                        id: 'QR-006',
-                        name: 'Table 3',
-                        type: 'table',
-                        description: 'VIP Section Table',
-                        code: 'bizprompt/table/003',
-                        status: 'active',
-                        createdAt: '2024-01-20',
-                        scanCount: 278,
-                        lastScan: '2024-03-20 13:45',
-                        capacity: 6,
-                        location: 'VIP Section',
-                        url: 'https://bizprompt.com/qr/table/003'
-                    }
-                ],
+                get serviceFee() {
+                    return this.subtotal * 0.05;
+                },
                 
-                recentScans: [
-                    {
-                        id: 'SCAN-001',
-                        qrId: 'QR-001',
-                        qrName: 'John Smith',
-                        type: 'staff',
-                        scannedAt: '2024-03-20 14:30',
-                        device: 'iPhone 13',
-                        browser: 'Safari',
-                        location: 'New York, NY'
-                    },
-                    {
-                        id: 'SCAN-002',
-                        qrId: 'QR-006',
-                        qrName: 'Table 3',
-                        type: 'table',
-                        scannedAt: '2024-03-20 13:45',
-                        device: 'Samsung Galaxy S22',
-                        browser: 'Chrome',
-                        location: 'VIP Section'
-                    },
-                    {
-                        id: 'SCAN-003',
-                        qrId: 'QR-003',
-                        qrName: 'Sarah Johnson',
-                        type: 'staff',
-                        scannedAt: '2024-03-19 16:20',
-                        device: 'Google Pixel 7',
-                        browser: 'Chrome',
-                        location: 'Remote'
-                    }
-                ],
+                get tax() {
+                    return this.subtotal * 0.085;
+                },
                 
-                // Computed Properties
-                get filteredQRcodes() {
-                    let filtered = this.qrCodes;
-                    
-                    // Filter by search query
-                    if (this.searchQuery) {
-                        const query = this.searchQuery.toLowerCase();
-                        filtered = filtered.filter(qr => 
-                            qr.name.toLowerCase().includes(query) ||
-                            qr.id.toLowerCase().includes(query) ||
-                            qr.description.toLowerCase().includes(query) ||
-                            qr.type.toLowerCase().includes(query)
-                        );
+                get total() {
+                    let total = this.subtotal + this.serviceFee + this.tax;
+                    if (this.promoApplied) {
+                        total = total * 0.9; // 10% discount
                     }
-                    
-                    // Filter by status
-                    if (this.selectedStatus !== 'all') {
-                        filtered = filtered.filter(qr => qr.status === this.selectedStatus);
-                    }
-                    
-                    // Filter by type
-                    if (this.filterType === 'staff') {
-                        filtered = filtered.filter(qr => qr.type === 'staff');
-                    } else if (this.filterType === 'table') {
-                        filtered = filtered.filter(qr => qr.type === 'table');
-                    } else if (this.filterType === 'recent') {
-                        filtered = filtered.filter(qr => qr.scanCount > 0)
-                            .sort((a, b) => new Date(b.lastScan) - new Date(a.lastScan));
-                    }
-                    
-                    return filtered;
+                    return total;
                 },
                 
                 // Methods
-                initApp() {
-                    // Load system mode from localStorage or default
-                    this.systemMode = localStorage.getItem('bizprompt-qr-mode') || 'Staff Based';
+                incrementQuantity(id) {
+                    const item = this.cart.find(item => item.id === id);
+                    if (item) item.quantity++;
                 },
                 
-                toggleSystemMode() {
-                    const newMode = this.systemMode === 'Staff Based' ? 'Table Based' : 'Staff Based';
-                    
-                    if (confirm(`Switch to ${newMode} QR System? This will affect new QR code generation.`)) {
-                        this.systemMode = newMode;
-                        localStorage.setItem('bizprompt-qr-mode', newMode);
-                        
-                        // Show notification
-                        this.showNotification(`Switched to ${newMode} QR System`, 'success');
+                decrementQuantity(id) {
+                    const item = this.cart.find(item => item.id === id);
+                    if (item && item.quantity > 1) {
+                        item.quantity--;
+                    } else {
+                        this.removeItem(id);
                     }
                 },
                 
-                filterQRcodes() {
-                    // Filtering is handled by computed property
-                    console.log('Filters applied');
+                removeItem(id) {
+                    this.cart = this.cart.filter(item => item.id !== id);
                 },
                 
-                setFilterType(type) {
-                    this.filterType = type;
+                formatCurrency(amount) {
+                    return new Intl.NumberFormat('en-US', {
+                        style: 'currency',
+                        currency: 'USD'
+                    }).format(amount);
                 },
                 
-                viewQRDetails(qr) {
-                    this.selectedQR = qr;
-                    this.showDetailsModal = true;
-                    
-                    // In a real app, you would fetch detailed scan history here
-                    this.selectedQR.scanHistory = [
-                        { id: 'SH-001', time: '2024-03-20 14:30', device: 'iPhone 13', location: 'New York, NY', ip: '192.168.1.1' },
-                        { id: 'SH-002', time: '2024-03-19 11:20', device: 'iPad Pro', location: 'Remote', ip: '10.0.0.2' },
-                        { id: 'SH-003', time: '2024-03-18 16:45', device: 'Android Phone', location: 'Chicago, IL', ip: '172.16.0.1' }
-                    ];
+                applyPromoCode() {
+                    if (this.promoCode.toLowerCase() === 'craft10') {
+                        this.promoApplied = true;
+                    } else {
+                        this.promoApplied = false;
+                        alert('Invalid promo code. Try "CRAFT10" for 10% off!');
+                    }
                 },
                 
-                createQR() {
-                    if (!this.newQR.name.trim()) {
-                        alert('Please enter a name');
+                processCheckout() {
+                    if (this.cart.length === 0) {
+                        alert('Your cart is empty. Please add some items before checking out.');
                         return;
                     }
                     
-                    // Generate a new QR code
-                    const newId = `QR-${String(this.qrCodes.length + 1).padStart(3, '0')}`;
-                    const newCode = `bizprompt/${this.systemMode === 'Staff Based' ? 'staff' : 'table'}/${String(this.qrCodes.length + 1).padStart(3, '0')}`;
-                    
-                    const newQRCode = {
-                        id: newId,
-                        name: this.newQR.name,
-                        type: this.systemMode === 'Staff Based' ? 'staff' : 'table',
-                        description: this.newQR.description,
-                        code: newCode,
-                        status: this.newQR.status,
-                        createdAt: new Date().toISOString().split('T')[0],
-                        scanCount: 0,
-                        lastScan: null,
-                        url: `https://bizprompt.com/qr/${this.systemMode === 'Staff Based' ? 'staff' : 'table'}/${String(this.qrCodes.length + 1).padStart(3, '0')}`
+                    // In a real app, this would process the payment
+                    const paymentMethods = {
+                        'credit_card': 'Credit Card',
+                        'paypal': 'PayPal',
+                        'cash': 'Cash at Bar'
                     };
                     
-                    // Add specific fields based on type
-                    if (this.systemMode === 'Staff Based') {
-                        newQRCode.role = this.newQR.role;
-                        newQRCode.department = '';
-                    } else {
-                        newQRCode.capacity = this.newQR.capacity;
-                        newQRCode.location = '';
-                    }
+                    // Show confirmation
+                    const orderSummary = this.cart.map(item => 
+                        `${item.quantity}x ${item.name}: ${this.formatCurrency(item.price * item.quantity)}`
+                    ).join('\n');
                     
-                    this.qrCodes.unshift(newQRCode);
+                    const confirmation = `
+                        Order Summary:\n${orderSummary}\n\n
+                        Subtotal: ${this.formatCurrency(this.subtotal)}\n
+                        Service Fee: ${this.formatCurrency(this.serviceFee)}\n
+                        Tax: ${this.formatCurrency(this.tax)}\n
+                        Total: ${this.formatCurrency(this.total)}\n\n
+                        Payment Method: ${paymentMethods[this.paymentMethod]}\n\n
+                        Thank you for your order! Your beers are being prepared.
+                    `;
                     
-                    // Reset form and close modal
-                    this.newQR = { name: '', description: '', role: '', capacity: '', status: 'active' };
-                    this.showCreateModal = false;
+                    alert(confirmation);
                     
-                    this.showNotification('QR Code created successfully!', 'success');
-                },
-                
-                editQR(qr) {
-                    this.selectedQR = { ...qr };
-                    this.showDetailsModal = true;
-                    this.showNotification('Edit mode activated. In a real app, you would see edit fields here.', 'info');
-                },
-                
-                downloadQR(qr) {
-                    // In a real app, this would generate and download the QR code image
-                    const data = {
-                        content: qr.url,
-                        name: `${qr.name}_${qr.id}`,
-                        type: qr.type
-                    };
-                    
-                    console.log('Downloading QR code:', data);
-                    this.showNotification(`Downloading QR code for ${qr.name}`, 'success');
-                    
-                    // Simulate download
-                    setTimeout(() => {
-                        this.showNotification('QR Code downloaded successfully!', 'success');
-                    }, 1000);
-                },
-                
-                toggleQRStatus(qr) {
-                    const newStatus = qr.status === 'active' ? 'inactive' : 'active';
-                    qr.status = newStatus;
-                    
-                    this.showNotification(
-                        `QR Code ${newStatus === 'active' ? 'activated' : 'deactivated'} successfully!`,
-                        'success'
-                    );
-                },
-                
-                deleteQR(qr) {
-                    if (confirm(`Are you sure you want to delete QR code "${qr.name}"? This action cannot be undone.`)) {
-                        const index = this.qrCodes.findIndex(q => q.id === qr.id);
-                        if (index !== -1) {
-                            this.qrCodes.splice(index, 1);
-                            this.showNotification('QR Code deleted successfully!', 'success');
-                        }
-                    }
-                },
-                
-                showScanHistory(qr) {
-                    this.viewQRDetails(qr);
-                },
-                
-                viewScanDetails(scan) {
-                    alert(`Scan details for ${scan.qrName}\nTime: ${scan.scannedAt}\nDevice: ${scan.device}\nBrowser: ${scan.browser}`);
-                },
-                
-                copyToClipboard(text) {
-                    navigator.clipboard.writeText(text)
-                        .then(() => {
-                            this.showNotification('URL copied to clipboard!', 'success');
-                        })
-                        .catch(err => {
-                            console.error('Failed to copy: ', err);
-                            this.showNotification('Failed to copy URL', 'error');
-                        });
-                },
-                
-                showNotification(message, type = 'info') {
-                    // In a real app, you would implement a proper notification system
-                    alert(`${type.toUpperCase()}: ${message}`);
+                    // Reset for demo purposes
+                    this.cart = [];
+                    this.orderNotes = '';
+                    this.promoCode = '';
+                    this.promoApplied = false;
                 }
-            };
-        }
+            }));
+        });
     </script>
 </body>
 </html>

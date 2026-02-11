@@ -1,4 +1,4 @@
-<div class="">
+<div class=""  x-data="storeUI()" x-init="init()" wire:ignore.self>
 
     <!-- Header -->
     <header class="bg-gray-600 text-white shadow sticky top-0 z-10">
@@ -19,6 +19,12 @@
                    <strong class="">{{ $staff->name }}</strong>  ({{ $staff->role }})
                 </div>
             @endif
+
+            @if($table)
+                <div class="md:bg-gray-50 border border-green-200 md:text-green-800 text-gray-50 md:text-base text-sm px-4 md:px-6 py-2 rounded-full">
+                   <strong class="">{{ $table->label }}</strong>
+                </div>
+            @endif
         </div>
     </header>
 
@@ -32,12 +38,12 @@
                 </div>
 
 
-                <div x-data="storeUI()" x-init="init()">
+                <div>
 
                     <!-- Searchbar -->
                     <div class="relative flex-1 w-full sm:w-auto">
                         <input type="text"
-                            x-model="search"
+                            x-model.debounce.300ms="search"
                             placeholder="Search for drinks..."
                             class="w-full pl-10 pr-4 py-4 border border-gray-300 rounded-xl focus:ring-2 focus:ring-yellow-500 focus:border-yellow-500 text-sm transition-all duration-200">
                         <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
@@ -185,7 +191,9 @@
                             search: '',
 
                             init() {
-                                [...this.products].forEach(p => this.qty[p.id] = 1);
+                                [...this.products, ...this.popularProducts].forEach(p => {
+                                    if (!this.qty[p.id]) this.qty[p.id] = 1;
+                                });
                             },
 
                             get filteredProducts() {
@@ -295,16 +303,48 @@
                                     icon: "success"
                                     });
                                     this.cart = [];
-                                    this.cartOpen = false;
+                                    this.cartOpen = true;
                                 }
                                 });
                                 
                                 this.cartOpen = true;
                             },
 
+                            isSubmitting: false,
+
                             submitCart() {
-                                $wire.submitCart(this.cart);
+                                if (this.isSubmitting || this.cart.length === 0) return;
+
+                                this.isSubmitting = true;
+
+                                const payload = this.cart.map(item => ({
+                                    product_id: item.product_id,
+                                    qty: item.qty
+                                }));
+
+                                @this.submitCart(payload);
+
+                                // Listen for server confirmation
+                                window.addEventListener('orderPlaced', () => {
+                                    Swal.fire({
+                                        toast: true,
+                                        position: 'top-end',
+                                        icon: 'success',
+                                        title: 'Order submitted successfully!',
+                                        showConfirmButton: false,
+                                        timer: 2000,
+                                        timerProgressBar: true,
+                                        background: '#10B981',
+                                        color: '#fff'
+                                    });
+
+                                    this.cart = [];
+                                    this.cartOpen = false;
+                                    this.isSubmitting = false;
+                                });
                             }
+
+
                         }
                     }
                 </script>

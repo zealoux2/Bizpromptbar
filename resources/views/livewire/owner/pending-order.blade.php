@@ -1,0 +1,352 @@
+<div>
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-8">
+        <div class="flex items-center gap-3">
+            <div class="p-3 bg-gradient-to-br from-yellow-600 to-yellow-700 rounded-2xl shadow-md">
+                <i class="fas fa-clipboard-list text-white text-lg"></i>
+            </div>
+            <div>
+                <h1 class="text-xl sm:text-2xl font-bold text-gray-800">Pending Order Records</h1>
+                <p class="text-xs sm:text-sm text-gray-500 mt-1">View all pending order from customers</p>
+            </div>
+        </div>
+
+        <div class="flex items-center">
+            <button type="button" class="btn-primary" @click="openModal = true">
+                <span class="button__text">Add Item</span>
+                <span class="button__icon"><i class="fa-solid fa-plus"></i></span>
+            </button>
+        </div>
+    </div>
+
+    <div class="" x-data="{
+        filters: {
+            status: 'all',
+            search: ''
+        },
+        viewMode: 'grid',
+        expandedOrders: [],
+        
+        toggleOrder(orderId) {
+            if (this.expandedOrders.includes(orderId)) {
+                this.expandedOrders = this.expandedOrders.filter(id => id !== orderId);
+            } else {
+                this.expandedOrders.push(orderId);
+            }
+        },
+        
+        getStatusColor(status) {
+            const colors = {
+                'pending': 'bg-amber-100 text-amber-800 border-amber-200',
+                'processing': 'bg-blue-100 text-blue-800 border-blue-200',
+                'completed': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                'cancelled': 'bg-rose-100 text-rose-800 border-rose-200'
+            };
+            return colors[status.toLowerCase()] || 'bg-gray-100 text-gray-800 border-gray-200';
+        }
+    }">
+        
+        <!-- Toolbar -->
+        <div class="mb-8 bg-white rounded-2xl p-4 md:p-6 border border-[var(--mainColor)] border-b-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900">Orders Dashboard</h1>
+                    <p class="text-gray-600 mt-1">Manage and track customer orders</p>
+                </div>
+                
+                <div class="flex items-center gap-4">
+                    <!-- Search -->
+                    <div class="relative flex-1 md:w-64">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                        </div>
+                        <input x-model="filters.search" type="search" class="pl-10 pr-4 py-2 w-full bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all" placeholder="Search orders...">
+                    </div>
+                    
+                    <!-- Status Filter -->
+                    <select x-model="filters.status" class="px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all">
+                        <option value="all">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="processing">Processing</option>
+                    </select>
+                    
+                    <!-- View Toggle -->
+                    <div class="flex bg-gray-100 p-1 rounded-xl">
+                        <button @click="viewMode = 'grid'" :class="viewMode === 'grid' ? 'bg-white shadow-sm' : 'text-gray-600'" class="p-2 rounded-lg transition-all">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+                            </svg>
+                        </button>
+                        <button @click="viewMode = 'list'" :class="viewMode === 'list' ? 'bg-white shadow-sm' : 'text-gray-600'" class="p-2 rounded-lg transition-all">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Orders Container -->
+        <template x-if="viewMode === 'grid'">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                @foreach($orders as $order)
+                    <div x-data="{ openModal: false }" @keydown.escape.window="openModal = false" class="relative">
+                        <div
+                            class="bg-white rounded-xl overflow-hidden transition-all duration-300 border border-gray-400"
+                        >
+                            <div class="p-4 border-b border-gray-100">
+                                <div class="flex justify-between items-start mb-4">
+                                    <div>
+                                        <span class="font-semibold text-gray-700">
+                                            #{{ $order->order_number }}
+                                        </span>
+                                    </div>
+                                    
+                                    <div class="text-sm text-gray-600">
+                                        <span>{{ $order->created_at->diffForHumans() }}</span>
+                                    </div>
+                                </div>
+
+                                @if($order->table_id)
+                                    <div class="flex items-center justify-center gap-2 text-sm font-bold text-gray-700 bg-gray-50 rounded-lg p-3">
+                                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                                        </svg>
+                                        <span>{{ $order->table->label ?? 'N/A' }}</span>
+                                    </div>
+                                @endif
+
+                                <div class="flex items-center justify-between mt-4">
+                                    <div class="text-sm text-gray-600">
+                                        Assigned Staff: 
+                                    </div>
+
+                                    <div class="font-bold text-gray-900">
+                                        {{ $order->staff->name ?? 'N/A' }}
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between mt-4">
+                                    <div class="text-sm text-gray-600">
+                                        Status: 
+                                    </div>
+
+                                    <span
+                                        :class="getStatusColor('{{ $order->status }}')"
+                                        class="px-3 py-0.5 rounded-full text-xs font-medium border"
+                                    >
+                                        {{ ucfirst($order->status) }}
+                                    </span>
+                                </div>
+
+                                <div class="flex items-center justify-between mt-4">
+                                    <div class="text-sm text-gray-600">
+                                        {{ $order->items->count() }} items
+                                    </div>
+
+                                    <div class="font-bold text-gray-900">
+                                        {{ Auth::user()->currency }}{{ number_format($order->items->sum(fn($i) => $i->quantity * $i->price), 2) }}
+                                    </div>
+                                </div>
+                                
+                            </div>
+
+                            <div class="p-4 bg-gray-50 border-t border-gray-100">
+                                <button @click="openModal = true" class="w-full btn-primary" >
+                                    View Order
+                                </button>
+                            </div>
+                        </div>
+
+                        <div x-show="openModal" x-transition.opacity class="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm" @click="openModal = false"></div>
+
+                        <div x-show="openModal" x-transition class="fixed inset-0 z-50 flex items-end sm:items-center justify-center px-4">
+                            <div
+                                @click.stop
+                                class="w-full max-w-lg bg-white rounded-t-2xl sm:rounded-2xl shadow-xl overflow-hidden"
+                            >
+                                <div class="flex items-center justify-between px-5 py-4 border-b">
+                                    <h3 class="text-lg font-bold text-gray-900">
+                                        Order #{{ $order->order_number }}
+                                    </h3>
+                                    <button
+                                        @click="openModal = false"
+                                        class="text-red-400 hover:text-red-600 text-xl"
+                                    >
+                                        ×
+                                    </button>
+                                </div>
+
+                                <div class="p-4 max-h-[60vh] overflow-y-auto space-y-3">
+                                    @foreach($order->items as $item)
+                                        <div
+                                            class="flex justify-between items-center p-3 bg-gray-50 rounded-xl"
+                                        >
+                                            <div>
+                                                <h4 class="font-semibold text-gray-900">
+                                                    {{ $item->product->name }}
+                                                </h4>
+                                                <p class="text-sm text-gray-500">
+                                                    Qty: {{ $item->quantity }}
+                                                </p>
+                                            </div>
+
+                                            <span class="font-bold text-gray-900">
+                                                ${{ number_format($item->price, 2) }}
+                                            </span>
+                                        </div>
+                                    @endforeach
+
+                                    <div class="flex justify-between items-center pt-4 border-t">
+                                        <span class="font-semibold text-gray-900">Total</span>
+                                        <span class="text-xl font-extrabold text-indigo-600">
+                                            ${{ number_format($order->items->sum(fn($i) => $i->quantity * $i->price), 2) }}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div class="p-4 border-t bg-gray-50">
+                                    <button @click="openModal = false" class="w-full btn-secondary">
+                                        Close
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </template>
+
+
+        <!-- List View -->
+        <template x-if="viewMode === 'list'">
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Order Details</th>
+                                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Table</th>
+                                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Items</th>
+                                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Total</th>
+                                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            @foreach($orders as $order)
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="px-6 py-4">
+                                    <div>
+                                        <div class="font-semibold text-gray-900">#{{ $order->order_number }}</div>
+                                        <div class="text-sm text-gray-500">{{ $order->created_at->format('M d, Y H:i') }}</div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    @if($order->table_id != null)
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm bg-blue-50 text-blue-700">
+                                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                                        </svg>
+                                        {{ $order->table->label ?? 'N/A' }}
+                                    </span>
+                                    @else
+                                    <span class="text-gray-400 text-sm">—</span>
+                                    @endif
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm text-gray-900">{{ $order->items->count() }} items</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="font-semibold text-gray-900">
+                                        ${{ number_format($order->items->sum(function($item) { return $item->quantity * $item->price; }), 2) }}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span :class="getStatusColor('{{ $order->status }}')" class="px-3 py-1 rounded-full text-xs font-medium border">
+                                        {{ ucfirst($order->status) }}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex gap-2">
+                                        <button class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                            </svg>
+                                        </button>
+                                        <button class="p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </template>
+
+        <!-- Empty State -->
+        @if(count($orders) === 0)
+        <div class="flex flex-col items-center justify-center py-16 px-4 text-center">
+            <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mb-6">
+                <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                </svg>
+            </div>
+            <h3 class="text-xl font-semibold text-gray-900 mb-2">No orders found</h3>
+            <p class="text-gray-600 max-w-md">When orders are placed, they will appear here. Start accepting orders to see them in your dashboard.</p>
+        </div>
+        @endif
+    </div>
+
+    <!-- Alpine.js Component -->
+    <script>
+        function orderDashboard() {
+            return {
+                filters: {
+                    status: 'all',
+                    search: ''
+                },
+                viewMode: 'grid',
+                expandedOrders: [],
+                
+                toggleOrder(orderId) {
+                    if (this.expandedOrders.includes(orderId)) {
+                        this.expandedOrders = this.expandedOrders.filter(id => id !== orderId);
+                    } else {
+                        this.expandedOrders.push(orderId);
+                    }
+                },
+                
+                getStatusColor(status) {
+                    const colors = {
+                        'pending': 'bg-amber-100 text-amber-800 border-amber-200',
+                        'processing': 'bg-blue-100 text-blue-800 border-blue-200',
+                        'completed': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                        'cancelled': 'bg-rose-100 text-rose-800 border-rose-200'
+                    };
+                    return colors[status.toLowerCase()] || 'bg-gray-100 text-gray-800 border-gray-200';
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .hover-lift {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .hover-lift:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+        }
+        [x-cloak] { display: none !important; }
+    </style>
+</div>

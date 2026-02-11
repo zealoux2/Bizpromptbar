@@ -70,15 +70,15 @@
     <!-- All-Time Summary -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
         <!-- Total Sales -->
-        <div class="bg-white rounded-xl shadow-soft p-5 border-l-4 border-yellow-500">
+        <div class="bg-white rounded-xl shadow-soft p-5 border border-l-4 border-[var(--mainColor)]">
             <p class="text-sm text-gray-500 font-medium mb-1">All-Time Total Sales</p>
-            <h2 class="text-lg sm:text-xl font-bold text-yellow-600">
+            <h2 class="text-lg sm:text-xl font-bold text-[var(--mainColor)]">
                 ₦{{ number_format($staticSummary['sales'], 2) }}
             </h2>
         </div>
 
         <!-- Total Remitted -->
-        <div class="bg-white rounded-xl shadow-soft p-5 border-l-4 border-green-500">
+        <div class="bg-white rounded-xl shadow-soft p-5 border border-l-4 border-green-500">
             <p class="text-sm text-gray-500 font-medium mb-1">All-Time Total Remitted</p>
             <h2 class="text-lg sm:text-xl font-bold text-green-600">
                 ₦{{ number_format($staticSummary['remitted'], 2) }}
@@ -94,7 +94,7 @@
         </div> -->
 
         <!-- Balance -->
-        <div class="bg-white rounded-xl shadow-soft p-5 border-l-4 border-red-500">
+        <div class="bg-white rounded-xl shadow-soft p-5 border border-l-4 border-red-600">
             <p class="text-xs text-gray-500 font-medium mb-1">All-Time Outstanding Balance</p>
             <h2 class="text-lg sm:text-xl font-bold text-red-600">
                 ₦{{ number_format($staticSummary['balance'], 2) }}
@@ -139,7 +139,7 @@
                 <!-- Toggle Button -->
                 <button 
                     @click="open = !open"
-                    class="flex items-center gap-2 bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-4 rounded-md transition text-sm"
+                    class="flex items-center gap-2 bg-[var(--mainColor)] hover:[var(--secColor)] text-white px-4 py-4 rounded-md transition text-sm"
                 >
                     <i class="fa-regular fa-calendar"></i>
                     <span>Filter by Date</span>
@@ -193,11 +193,11 @@
         <!-- Summary Cards (filtered summary) -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
             <!-- Total Sales -->
-            <div class="bg-white rounded-xl shadow-soft p-5 border border-yellow-500">
+            <div class="bg-white rounded-xl shadow-soft p-5 border border-[var(--mainColor)]">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-sm text-gray-500 font-medium mb-1">Total Sales</p>
-                        <h2 class="text-xl sm:text-lg font-bold text-yellow-600">
+                        <h2 class="text-xl sm:text-lg font-bold text-[var(--mainColor)]">
                             ₦{{ number_format($this->filteredSummary['sales'] ?? 0, 2) }}
                         </h2>
                     </div>
@@ -241,12 +241,13 @@
         <!-- Orders List: keep your original table markup and styling, server-render rows -->
         <div class="bg-gray-50 rounded-md shadow-soft border border-gray-200 overflow-hidden">
             <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200 text-xs">
-                    <thead class="bg-gray-100">
+                <table class="min-w-full divide-y divide-gray-200 text-xs text-nowrap">
+                    <thead class="bg-gray-100 text-nowrap">
                         <tr>
                             <th class="px-4 py-4 text-left font-semibold text-gray-700">Date</th>
                             <th class="px-4 py-4 text-left font-semibold text-gray-700">Transaction ID</th>
                             <th class="px-4 py-4 text-left font-semibold text-gray-700">Staff</th>
+                            <th class="px-4 py-4 text-left font-semibold text-gray-700">Table</th>
                             <th class="px-4 py-4 text-left font-semibold text-gray-700">Products</th>
                             <th class="px-4 py-4 text-center font-semibold text-gray-700">Total</th>
                             <th class="px-4 py-4 text-center font-semibold text-gray-700">Remitted</th>
@@ -258,19 +259,16 @@
                     </thead>
 
                     <tbody class="divide-y divide-gray-100">
-                        {{-- Server rendered rows from Livewire pagination --}}
                         @foreach ($orders as $order)
                             <tr class="hover:bg-gray-50 transition-colors duration-150">
-                                <!-- Date -->
                                 <td class="px-3 py-4 text-gray-600">{{ $order->created_at->toDateString() }}</td>
 
-                                <!-- Transaction ID -->
                                 <td class="px-3 py-4 font-medium text-gray-800">{{ $order->order_number ?? 'N/A' }}</td>
 
-                                <!-- Staff -->
                                 <td class="px-3 py-4 text-gray-700 font-medium">{{ optional($order->staff)->name ?? 'Unknown Staff' }}</td>
 
-                                <!-- Products: keep Alpine dropdown per-row -->
+                                <td class="px-3 py-4 text-gray-700 font-medium">{{ optional($order->table)->label ?? 'Unknown Table' }}</td>
+
                                 <td class="px-3 py-4 text-center" x-data="{ open: false }">
                                     <button @click="open = !open"
                                             class="text-yellow-600 hover:underline text-xs font-medium">
@@ -290,7 +288,6 @@
                                     </div>
                                 </td>
 
-                                <!-- Total -->
                                 <td class="px-3 py-4 text-center font-semibold text-gray-800">
                                     ₦{{ number_format($order->total_amount, 2) }}
                                 </td>

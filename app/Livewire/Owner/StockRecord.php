@@ -151,15 +151,12 @@ class StockRecord extends Component
 
     public function updateItemQuantity($index, $quantity)
     {
-        // Ensure minimum of 1
         $quantity = max(1, (int) $quantity);
         $this->editingItems[$index]['quantity'] = $quantity;
 
-        // Recalculate subtotal for this item
         $price = (float) $this->editingItems[$index]['price'];
         $this->editingItems[$index]['subtotal'] = $quantity * $price;
 
-        // Update total + remitted
         $this->recalculateTotals();
     }
 
@@ -167,7 +164,6 @@ class StockRecord extends Component
     {
         $itemId = $this->editingItems[$index]['id'] ?? null;
 
-        // Delete from DB first if exists
         if ($itemId) {
             OrderItem::where('id', $itemId)->delete();
         }
@@ -175,7 +171,6 @@ class StockRecord extends Component
         unset($this->editingItems[$index]);
         $this->editingItems = array_values($this->editingItems);
 
-        // Recalculate totals
         $this->recalculateTotals();
     }
 
@@ -241,9 +236,9 @@ class StockRecord extends Component
     {
         $barId = auth()->user()->bar->id;
 
-        // Build the base query
-        $query = Order::with(['staff', 'items.product'])
+        $query = Order::with(['staff','table', 'items.product'])
             ->where('bar_id', $barId)
+            ->whereIn('status', ['completed', 'cancelled'])
             ->orderByDesc('created_at');
 
         // Apply filters

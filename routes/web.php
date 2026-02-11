@@ -13,10 +13,16 @@ use App\Livewire\Owner\EditProduct;
 
 use App\Livewire\Owner\StaffManagement;
 
-use App\Livewire\Owner\QrcodeManagement;
+use App\Livewire\Owner\TableQrManagement;
 
-use App\Livewire\Owner\StockKeeper;
+use App\Livewire\Owner\StaffQrManagement;
+use App\Livewire\Owner\PendingOrder;
 use App\Livewire\Owner\StockRecord;
+
+
+use App\Livewire\StaffFolder\Login;
+use App\Livewire\StaffFolder\StaffDashboard;
+
 
 use App\Livewire\Store\StoreHome;
 
@@ -40,11 +46,12 @@ Route::domain(env('APP_DOMAIN'))->group(function () {
         Route::get('/staff_management', StaffManagement::class)->name('dashboard.staff-management');
         
         //QRCODE MANAGEMENT ROUTES
-        Route::get('/qrcode_management', QrcodeManagement::class)->name('dashboard.qrcode_management');
+        Route::get('/table_qrcode', TableQrManagement::class)->name('dashboard.table_qrcode');
+        Route::get('/staff_qrcode', StaffQrManagement::class)->name('dashboard.staff_qrcode');
         
 
         // Route for Stock Keeper (if needed in future)
-        Route::get('/stock_keeper', StockKeeper::class)->name('dashboard.stock-keeper');
+        Route::get('/pending_order', PendingOrder::class)->name('dashboard.pending_order');
         Route::get('/stock_record', StockRecord::class)->name('dashboard.stock-record');
     });
 
@@ -56,6 +63,9 @@ Route::domain('{barSubdomain}.' . env('APP_DOMAIN'))->group(function () {
     
     // Staff link route
     Route::get('/staff/{id}', StoreHome::class)->name('store.staff-link');
+
+    // Table QR
+    Route::get('/table/{code}', StoreHome::class)->name('store.table-link');
 });
 
 // Route::view('dashboard', 'dashboard')

@@ -11,6 +11,7 @@ use Livewire\Component;
 use chillerlan\QRCode\QRCode;
 use chillerlan\QRCode\QROptions;
 use Livewire\Attributes\On;
+use Illuminate\Support\Facades\Hash;
 
 
 class StaffManagement extends Component
@@ -67,14 +68,16 @@ class StaffManagement extends Component
         $staff = Staff::create([
             'bar_id' => $barId,
             'name' => $this->name,
+            'loginid' => Str::upper(Str::random(8)),
             'email' => $this->email,
             'phone_number' => $this->phone_number,
             'role' => $this->role,
+            'password' => Hash::make($this->phone_number),
             // 'assigned_table' => $this->assigned_table,
             'status' => 'active',
         ]);
 
-        $link = $staff->staff_link; // uses getStaffLinkAttribute()
+        $link = $staff->staff_link;
 
         // ✅ Generate QR code
         $options = new QROptions([
@@ -88,6 +91,7 @@ class StaffManagement extends Component
 
         $qrPath = null;
         if ($qrCode) {
+            $safeBarFolder = 'bar_' . $bar->id;
             $fileName = uniqid('staff_') . '.png';
         
             $path = "qr-codes/{$safeBarFolder}/{$fileName}";
@@ -97,9 +101,8 @@ class StaffManagement extends Component
             $qrPath = "storage/{$path}";
         }
 
-        // ✅ Update link and qr_code
         $staff->update([
-            'link' => $link,
+            'link' => $link, 
             'qr_code' => $qrPath,
         ]);
 

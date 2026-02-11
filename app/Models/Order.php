@@ -14,6 +14,7 @@ class Order extends Model
     protected $fillable = [
         'bar_id',
         'staff_id',
+        'table_id',
         'order_number',
         'type',
         'total_amount',
@@ -33,6 +34,11 @@ class Order extends Model
     public function staff()
     {
         return $this->belongsTo(Staff::class);
+    }
+
+    public function table()
+    {
+        return $this->belongsTo(TableQrCode::class, 'table_id');
     }
 
     public function items()

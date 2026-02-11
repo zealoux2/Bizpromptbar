@@ -5,8 +5,9 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Support\Str;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 
-class Staff extends Model
+class Staff extends Authenticatable
 {
     use HasFactory;
 
@@ -15,8 +16,10 @@ class Staff extends Model
     protected $fillable = [
         'bar_id',
         'name',
+        'loginid',
         'email',
         'phone_number',
+        'password',
         'role',
         'unique_code',
         'link',
@@ -25,6 +28,13 @@ class Staff extends Model
         'total_orders_handled',
         'total_sales',
         'status',
+        'scans_today',
+        'scans_total',
+        'last_scanned_at',
+    ];
+    
+    protected $casts = [
+        'last_scanned_at' => 'datetime',
     ];
 
     protected $hidden = [

@@ -21,8 +21,9 @@ return new class extends Migration
             $table->string('label');
             $table->enum('status', ['active', 'disabled'])->default('active');
         
-            $table->string('qr_image_path');
+            $table->string('qr_image_path')->nullable();
             $table->string('qr_link')->unique();
+            $table->string('unique_code')->unique();
         
             $table->unsignedInteger('scans_today')->default(0);
             $table->unsignedBigInteger('scans_total')->default(0);

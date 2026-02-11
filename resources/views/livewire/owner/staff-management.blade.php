@@ -94,10 +94,11 @@
                     <thead class="bg-gray-50 text-gray-500 uppercase text-xs">
                         <tr>
                             <th class="px-6 py-4 text-left font-medium">Staff Member</th>
+                            <th class="px-6 py-4 text-left font-medium">Login ID</th>
                             <th class="px-6 py-4 text-left font-medium">Role</th>
                             <th class="px-6 py-4 text-left font-medium">Contact</th>
                             <th class="px-6 py-4 text-left font-medium">Status</th>
-                            <th class="px-6 py-4 text-left font-medium">Access</th>
+                            <!-- <th class="px-6 py-4 text-left font-medium">Access</th> -->
                             <th class="px-6 py-4 text-right font-medium">Actions</th>
                         </tr>
                     </thead>
@@ -117,13 +118,19 @@
                                 </td>
 
                                 <td class="px-6 py-4">
+                                    <span class="text-xs font-medium">
+                                        {{ $staff->loginid }}
+                                    </span>
+                                </td> 
+
+                                <td class="px-6 py-4">
                                     <span class="bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-xs font-medium">
                                         {{ $staff->role }}
                                     </span>
                                     @if($staff->assigned_table)
                                         <p class="text-xs text-gray-500 mt-1">Table: {{ $staff->assigned_table }}</p>
                                     @endif
-                                </td>
+                                </td> 
 
                                 <td class="px-6 py-4">
                                     @if($staff->phone_number)
@@ -145,7 +152,7 @@
                                     </div>
                                 </td>
 
-                                <td class="py-4 px-2 flex items-center justify-center">
+                                <!-- <td class="py-4 px-2 flex items-center justify-center">
                                     <div class="gap-3">
                                         <a href="{{ asset($staff->qr_code) }}" target="_blank">
                                             <img src="{{ asset($staff->qr_code) }}" alt="QR Code" class="size-8 rounded object-contain hover:size-10 hover:border hover:border-green-300 mx-auto"/>
@@ -159,7 +166,7 @@
                                             <i class="fas fa-link"></i> Copy Link
                                         </button>
                                     </div>
-                                </td>
+                                </td> -->
 
                                 <td class="px-6 py-4 text-right" x-data="{ open: false }">
                                     <button @click="open = !open" class="p-2 rounded-lg hover:bg-gray-200 transition cursor-pointer">
@@ -235,7 +242,7 @@
                                     <i class="fas fa-user text-green-600 text-sm"></i> Full Name
                                 </label>
                                 <input type="text" wire:model="name"
-                                    class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500">
+                                    class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500" required>
                                 @error('name')
                                     <p class="text-red-500 text-sm mt-2 flex items-center gap-1">
                                         <i class="fas fa-exclamation-circle"></i>
@@ -249,7 +256,7 @@
                                     <i class="fas fa-envelope text-green-600 text-sm"></i> Email
                                 </label>
                                 <input type="email" wire:model="email"
-                                    class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500">
+                                    class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500" required>
                                 @error('email')
                                     <p class="text-red-500 text-sm mt-2 flex items-center gap-1">
                                         <i class="fas fa-exclamation-circle"></i>
@@ -263,7 +270,7 @@
                                     <i class="fas fa-phone text-green-600 text-sm"></i> Phone
                                 </label>
                                 <input type="text" wire:model="phone_number"
-                                    class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500">
+                                    class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500" required>
                                 @error('phone_number')
                                     <p class="text-red-500 text-sm mt-2 flex items-center gap-1">
                                         <i class="fas fa-exclamation-circle"></i>
@@ -281,7 +288,7 @@
                                 
                                 <div class="flex gap-2">
                                     <select x-show="!showInput" wire:model="role" 
-                                        class="flex-1 border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200">
+                                        class="flex-1 border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200" required>
                                         <option value="">Select Staff Role</option>
                                         @foreach ($staffcategories as $cat)
                                             <option value="{{ $cat }}">{{ $cat }}</option>

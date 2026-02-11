@@ -1,0 +1,73 @@
+<?php
+
+namespace App\Livewire\StaffFolder;
+
+use Livewire\Component;
+use Illuminate\Support\Facades\Auth;
+use App\Models\Order;
+use App\Models\User;
+use App\Models\Staff;
+use App\Models\OrderItem;
+use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
+
+class StaffDashboard extends Component
+{
+    public $filter = 'all';
+
+    public function acceptOrder($orderId)
+    {
+        DB::transaction(function () use ($orderId) {
+
+            $order = Order::where('id', $orderId)
+                ->lockForUpdate()
+                ->first();
+
+            if (!$order || $order->staff_id !== null) {
+                return;
+            }
+
+            $order->update([
+                'staff_id' => Auth::guard('staff')->id(),
+                'status' => 'accepted'
+            ]);
+        });
+    }
+
+
+    public function completeOrder($orderId)
+    {
+        Order::where('id', $orderId)->update([
+            'status' => 'completed'
+        ]);
+    }
+
+    public function render()
+    {
+        $staff = Auth::guard('staff')->user();
+
+        $todayOrdersCount = Order::whereDate('created_at', Carbon::today())->count();
+
+        $todayRevenue = OrderItem::whereHas('order', function ($q) {
+            $q->whereDate('created_at', Carbon::today())->where('status', 'completed');
+        })->sum('subtotal');
+
+        $orders = Order::with(['items.product','table'])
+            ->where(function ($q) use ($staff) {
+                $q->whereNull('staff_id')
+                ->orWhere('staff_id', $staff->id)
+                ->where('status', '!=', 'completed');
+            })
+            ->latest()
+            ->get();
+
+            $currency = User::where('bar_id', $staff->bar_id)->value('currency');
+
+        return view('livewire.staff-folder.staff-dashboard', [
+            'todayOrdersCount' => $todayOrdersCount,
+            'todayRevenue' => $todayRevenue,
+            'orders' => $orders,
+            'currency' => $currency,
+        ])->layout('components.layouts.staffapp', ['title' => 'Staff Dashboard']);
+    }
+}

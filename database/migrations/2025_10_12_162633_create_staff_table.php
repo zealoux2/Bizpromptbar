@@ -11,12 +11,15 @@ return new class extends Migration {
             $table->id();
             $table->foreignId('bar_id')->constrained('bars')->onDelete('cascade');
             $table->string('name');
+            $table->string('loginid')->nullable()->unique();
             $table->string('email')->nullable()->unique();
             $table->string('phone_number')->nullable();
             $table->enum('role', ['supervisor', 'worker'])->default('worker');
             $table->string('password')->nullable();
             $table->string('qr_code')->nullable();
-            $table->string('assigned_table')->nullable();
+            $table->unsignedInteger('scans_today')->default(0);
+            $table->unsignedBigInteger('scans_total')->default(0);
+            $table->timestamp('last_scanned_at')->nullable();
             $table->unsignedInteger('total_orders_handled')->default(0);
             $table->decimal('total_sales', 15, 2)->default(0);
             $table->enum('status', ['active', 'inactive'])->default('active');
