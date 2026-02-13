@@ -4,6 +4,8 @@ use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
 use Livewire\Volt\Volt;
 
+use Illuminate\Http\Request;
+
 use App\Livewire\Owner\Dashboard;
 
 use App\Livewire\Owner\ProductDetails;
@@ -25,6 +27,7 @@ use App\Livewire\StaffFolder\StaffDashboard;
 
 
 use App\Livewire\Store\StoreHome;
+use App\Livewire\Store\Checkout;
 
 
 Route::domain(env('APP_DOMAIN'))->group(function () {
@@ -66,6 +69,9 @@ Route::domain('{barSubdomain}.' . env('APP_DOMAIN'))->group(function () {
 
     // Table QR
     Route::get('/table/{code}', StoreHome::class)->name('store.table-link');
+
+
+    Route::get('/checkout', Checkout::class)->name('store.checkout');
 });
 
 // Route::view('dashboard', 'dashboard')

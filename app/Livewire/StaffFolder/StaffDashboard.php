@@ -10,10 +10,15 @@ use App\Models\Staff;
 use App\Models\OrderItem;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
+use Livewire\WithPagination;
+
 
 class StaffDashboard extends Component
 {
     public $filter = 'all';
+    
+    use WithPagination;
+    protected $paginationTheme = 'tailwind';
 
     public function acceptOrder($orderId)
     {
@@ -32,6 +37,8 @@ class StaffDashboard extends Component
                 'status' => 'accepted'
             ]);
         });
+        
+        $this->resetPage();
     }
 
 
@@ -58,8 +65,7 @@ class StaffDashboard extends Component
                 ->orWhere('staff_id', $staff->id)
                 ->where('status', '!=', 'completed');
             })
-            ->latest()
-            ->get();
+            ->paginate(20);
 
             $currency = User::where('bar_id', $staff->bar_id)->value('currency');
 

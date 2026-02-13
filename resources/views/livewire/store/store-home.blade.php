@@ -1,4 +1,4 @@
-<div class=""  x-data="storeUI()" x-init="init()" wire:ignore.self>
+<div class=""  x-data="storeUI($wire)" x-init="init()" >
 
     <!-- Header -->
     <header class="bg-gray-600 text-white shadow sticky top-0 z-10">
@@ -45,7 +45,7 @@
                         <input type="text"
                             x-model.debounce.300ms="search"
                             placeholder="Search for drinks..."
-                            class="w-full pl-10 pr-4 py-4 border border-gray-300 rounded-xl focus:ring-2 focus:ring-yellow-500 focus:border-yellow-500 text-sm transition-all duration-200">
+                            class="w-full pl-10 pr-4 py-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-yellow-500 text-sm transition-all duration-200">
                         <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
                     </div>
 
@@ -82,7 +82,7 @@
                                 x-transition:enter-end="opacity-100 translate-y-0"
                                 x-transition:leave="transition ease-in duration-200"
                                 x-transition:leave-start="opacity-100 translate-y-0"
-                                x-transition:leave-end="opacity-0 -translate-y-2" class="rounded-xl bg-white border relative overflow-hidden">
+                                x-transition:leave-end="opacity-0 -translate-y-2" class="rounded-lg bg-white border relative overflow-hidden">
 
                                 <!-- Product Image -->
                                 <img :src="'/storage/' + product.image" class="w-full h-40 object-cover rounded-lg" />
@@ -109,7 +109,7 @@
 
                                     <!-- Add to Cart Button -->
                                     <button @click="addToCart(product)"
-                                        class="mt-3 w-full bg-black text-white py-3 rounded-xl font-semibold text-sm hover:opacity-80 transition">
+                                        class="mt-3 w-full bg-black text-white py-3 rounded-lg font-semibold text-sm hover:opacity-80 transition">
                                         Add to Cart
                                     </button>
                                 </div>
@@ -123,8 +123,8 @@
                         <div class="flex justify-between items-center mb-6">
                             <h2 class="font-bold text-lg">Your Cart</h2>
 
-                            <button @click="clearCart()" class="px-4 bg-red-500 text-white py-2 rounded-lg font-semibold hover:bg-red-600 transition">
-                                Clear Cart
+                            <button @click="clearCart()" class="p-2 text-red-600 hover:text-red-400 text-xl rounded-lg font-semibold  transition">
+                                X
                             </button>
                         </div>
 
@@ -164,8 +164,8 @@
                             <span x-text="'₦' + cartTotal()"></span>
                         </div>
 
-                        <button @click="submitCart()"
-                                class="mt-4 w-full bg-black text-white py-2 rounded-lg font-semibold hover:opacity-80 transition">
+
+                        <button @click="goToCheckout()" class="mt-4 w-full bg-black text-white py-2 rounded-lg font-semibold hover:opacity-80 transition">
                             Checkout
                         </button>
                     </div>
@@ -180,7 +180,7 @@
                 </div>
 
                 <script>
-                    function storeUI() {
+                    function storeUI($wire) {
                         return {
                             activeCategory: 'Popular Drinks',
                             products: @js($products),
@@ -191,6 +191,11 @@
                             search: '',
 
                             init() {
+                                const savedCart = localStorage.getItem('store_cart');
+                                if (savedCart) {
+                                    this.cart = JSON.parse(savedCart);
+                                }
+
                                 [...this.products, ...this.popularProducts].forEach(p => {
                                     if (!this.qty[p.id]) this.qty[p.id] = 1;
                                 });
@@ -260,6 +265,8 @@
                                     background: '#10B981',
                                     color: '#fff'
                                 });
+
+                                localStorage.setItem('store_cart', JSON.stringify(this.cart));
                             },
 
                             cartTotal() {
@@ -268,6 +275,8 @@
 
                             removeFromCart(id) {
                                 this.cart = this.cart.filter(item => item.product_id !== id);
+
+                                localStorage.setItem('store_cart', JSON.stringify(this.cart));
                             },
 
                             increaseCartQty(id) {
@@ -276,6 +285,8 @@
                                     item.qty++;
                                     item.total = item.qty * item.price;
                                 }
+
+                                localStorage.setItem('store_cart', JSON.stringify(this.cart));
                             },
 
                             decreaseCartQty(id) {
@@ -284,64 +295,36 @@
                                     item.qty--;
                                     item.total = item.qty * item.price;
                                 }
+
+                                localStorage.setItem('store_cart', JSON.stringify(this.cart));
                             },
 
                             clearCart() {
                                 Swal.fire({
-                                title: "Are you sure?",
-                                text: "You won't be able to revert this!",
-                                icon: "warning",
-                                showCancelButton: true,
-                                confirmButtonColor: "#3085d6",
-                                cancelButtonColor: "#d33",
-                                confirmButtonText: "Yes, clear cart!"
+                                    title: "Are you sure?",
+                                    text: "You won't be able to revert this!",
+                                    icon: "warning",
+                                    showCancelButton: true,
+                                    confirmButtonColor: "#3085d6",
+                                    cancelButtonColor: "#d33",
+                                    confirmButtonText: "Yes, clear cart!"
                                 }).then((result) => {
-                                if (result.isConfirmed) {
-                                    Swal.fire({
-                                    title: "Cleaed!",
-                                    text: "Your cart has been cleared.",
-                                    icon: "success"
-                                    });
-                                    this.cart = [];
-                                    this.cartOpen = true;
-                                }
+                                    if (result.isConfirmed) {
+                                        this.cart = [];
+                                        localStorage.removeItem('store_cart');
+
+                                        Swal.fire({
+                                            title: "Cleared!",
+                                            text: "Your cart has been cleared.",
+                                            icon: "success"
+                                        });
+                                    }
                                 });
-                                
-                                this.cartOpen = true;
                             },
 
-                            isSubmitting: false,
-
-                            submitCart() {
-                                if (this.isSubmitting || this.cart.length === 0) return;
-
-                                this.isSubmitting = true;
-
-                                const payload = this.cart.map(item => ({
-                                    product_id: item.product_id,
-                                    qty: item.qty
-                                }));
-
-                                @this.submitCart(payload);
-
-                                // Listen for server confirmation
-                                window.addEventListener('orderPlaced', () => {
-                                    Swal.fire({
-                                        toast: true,
-                                        position: 'top-end',
-                                        icon: 'success',
-                                        title: 'Order submitted successfully!',
-                                        showConfirmButton: false,
-                                        timer: 2000,
-                                        timerProgressBar: true,
-                                        background: '#10B981',
-                                        color: '#fff'
-                                    });
-
-                                    this.cart = [];
-                                    this.cartOpen = false;
-                                    this.isSubmitting = false;
-                                });
+                            goToCheckout() {
+                                if (!this.cart.length) return;
+                                $wire.setCart(this.cart).then(() => $wire.redirectToCheckout());
                             }
 
 

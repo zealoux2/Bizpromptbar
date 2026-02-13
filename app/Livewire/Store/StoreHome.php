@@ -15,6 +15,7 @@ use App\Models\OrderItem;
 class StoreHome extends Component
 {
     public $bar;
+    public $barSubdomain;
     
     public $staff = null;
     public $table = null;
@@ -23,13 +24,16 @@ class StoreHome extends Component
 
     public $products;
     public $popularProducts;
+    public $cart = [];
     // public $filteredProducts;
 
     public $activeCategory = 'Popular Drinks';
 
     public function mount(Request $request)
     {
-        $subdomain = $request->route('barSubdomain');
+        $this->barSubdomain = $request->route('barSubdomain');
+        $subdomain = $this->barSubdomain;
+
         $this->bar = Bar::where('slug', $subdomain)->firstOrFail();
 
         if (strtolower($this->bar->bar_status) !== 'active') {
@@ -42,6 +46,13 @@ class StoreHome extends Component
                 ->whereRaw('UPPER(unique_code) = ?', [$staffCode])
                 ->whereIn('status', ['active', 'Active', 1])
                 ->firstOrFail();
+
+            session([
+                'store_entry' => [
+                    'type' => 'staff',
+                    'id' => $staffCode,
+                ]
+            ]);
 
             $sessionKey = 'staff_scanned_' . $this->staff->id;
 
@@ -66,6 +77,13 @@ class StoreHome extends Component
                 ->where('unique_code', $tableCode)
                 ->whereIn('status', ['active', 'Active', 1])
                 ->firstOrFail();
+
+            session([
+                'store_entry' => [
+                    'type' => 'table',
+                    'code' => $tableCode,
+                ]
+            ]);
 
             $sessionKey = 'table_scanned_' . $this->table->id;
 
@@ -94,76 +112,24 @@ class StoreHome extends Component
         $this->filteredProducts = $this->popularProducts;
     }
 
-    public function submitCart(array $items)
+
+    public function setCart(array $items)
     {
-        if (empty($items)) abort(400, 'Cart is empty.');
-
-        DB::transaction(function () use ($items) {
-
-            $existingOrder = Order::where('bar_id', $this->bar->id)
-                ->where('table_id', $this->table?->id)
-                ->where('status', '!=', 'completed')
-                ->whereNotNull('staff_id')
-                ->latest()
-                ->lockForUpdate()
-                ->first();
-
-            $order = Order::create([
-                'bar_id' => $this->bar->id,
-                'staff_id' => $existingOrder?->staff_id,
-                'table_id' => $this->table?->id,
-                'type' => 'online',
-                'total_amount' => 0,
-                'amount_remitted' => 0,
-                'profit' => 0,
-                'loss' => 0,
-                'status' => 'pending',
-                'payment_status' => 'unpaid',
-                'payment_method' => null,
-            ]);
-
-            $grandTotal = 0;
-
-            foreach ($items as $item) {
-
-                if (!isset($item['product_id'], $item['qty'])) abort(422, 'Invalid cart payload.');
-
-                $product = Product::where('id', $item['product_id'])
-                    ->where('bar_id', $this->bar->id)
-                    ->where('status', 'available')
-                    ->lockForUpdate()
-                    ->firstOrFail();
-
-                $quantity = max(1, (int) $item['qty']);
-                $price = $product->price;
-                $subtotal = $price * $quantity;
-
-                OrderItem::create([
-                    'order_id' => $order->id,
-                    'product_id' => $product->id,
-                    'quantity' => $quantity,
-                    'price' => $price,
-                    'subtotal' => $subtotal,
-                ]);
-
-                $grandTotal += $subtotal;
-            }
-
-            $order->update(['total_amount' => $grandTotal]);
-        });
-
-        $this->dispatch('orderPlaced');
+        session(['store_cart' => $items]);
+        $this->cart = $items;
     }
 
+    public function redirectToCheckout()
+    {
+        session(['store_cart' => $this->cart]);
+        return redirect()->route('store.checkout', $this->bar->slug);
+    }
 
-    // public function setCategory($category)
-    // {
-    //     $this->activeCategory = $category;
+    protected function initializeCart()
+    {
+        $this->cart = session('store_cart', []);
+    }
 
-    //     $this->filteredProducts = ($category === 'Popular Drinks')
-    //         ? $this->popularProducts
-    //         : $this->products->where('category', $category);
-    // }
 
     public function render()
     {
