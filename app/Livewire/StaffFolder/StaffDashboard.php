@@ -11,6 +11,7 @@ use App\Models\OrderItem;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use Livewire\WithPagination;
+use App\Models\StoreVisit;
 
 
 class StaffDashboard extends Component
@@ -36,6 +37,12 @@ class StaffDashboard extends Component
                 'staff_id' => Auth::guard('staff')->id(),
                 'status' => 'accepted'
             ]);
+
+            
+            StoreVisit::where('id', $order->store_visit_id)
+                ->first()
+                ?->cartItems()
+                ->delete();
         });
         
         $this->resetPage();
@@ -44,10 +51,31 @@ class StaffDashboard extends Component
 
     public function completeOrder($orderId)
     {
-        Order::where('id', $orderId)->update([
-            'status' => 'completed'
-        ]);
+        DB::transaction(function () use ($orderId) {
+
+            $order = Order::with(['items', 'storeVisit.customer'])
+                ->lockForUpdate()
+                ->find($orderId);
+
+            if (!$order || $order->status === 'completed') {
+                return;
+            }
+
+            $orderTotal = $order->total_amount;
+
+            $order->update([
+                'status' => 'completed'
+            ]);
+
+            // Update customer's total_spent
+            if ($order->storeVisit && $order->storeVisit->customer) {
+                $order->storeVisit->customer->increment('total_spent', $orderTotal);
+            }
+        });
+
+        $this->resetPage();
     }
+
 
     public function render()
     {

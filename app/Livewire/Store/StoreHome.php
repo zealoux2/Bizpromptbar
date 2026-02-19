@@ -3,137 +3,174 @@
 namespace App\Livewire\Store;
 
 use Livewire\Component;
-use App\Models\Bar;
+use App\Models\StoreVisit;
+use App\Models\Product;
+use App\Models\VisitCartItem;
 use App\Models\Staff;
 use App\Models\TableQrCode;
-use App\Models\Product;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use App\Models\Order;
-use App\Models\OrderItem;
+use App\Models\Customer;
 
 class StoreHome extends Component
 {
+    public $storeVisit;
     public $bar;
-    public $barSubdomain;
     
     public $staff = null;
     public $table = null;
 
-    public $categories;
-
     public $products;
     public $popularProducts;
-    public $cart = [];
-    // public $filteredProducts;
+    public $categories;
 
     public $activeCategory = 'Popular Drinks';
+    public $linkExpired = false;
+    public $token;
+    public $currency;
+    public $customer;
 
-    public function mount(Request $request)
+
+    public function mount($token)
     {
-        $this->barSubdomain = $request->route('barSubdomain');
-        $subdomain = $this->barSubdomain;
+        $this->token = $token;
 
-        $this->bar = Bar::where('slug', $subdomain)->firstOrFail();
+        $this->storeVisit = StoreVisit::where('visit_token', $token)
+            ->where('status', 'active')
+            ->where('expires_at', '>', now())
+            ->first();
 
-        if (strtolower($this->bar->bar_status) !== 'active') {
-            abort(403, 'This store is currently inactive.');
+        if (!$this->storeVisit) {
+            $this->linkExpired = true;
+            return;
         }
 
-        if ($request->route('id')) {
-            $staffCode = strtoupper($request->route('id'));
-            $this->staff = $this->bar->staff()
-                ->whereRaw('UPPER(unique_code) = ?', [$staffCode])
-                ->whereIn('status', ['active', 'Active', 1])
-                ->firstOrFail();
+        $this->bar = $this->storeVisit->bar;
 
-            session([
-                'store_entry' => [
-                    'type' => 'staff',
-                    'id' => $staffCode,
-                ]
-            ]);
+        $this->phonenumberValidate();
 
-            $sessionKey = 'staff_scanned_' . $this->staff->id;
+        $this->storeVisit->update([
+            'expires_at' => now()->addHours(4),
+        ]);
 
-            if (!session()->has($sessionKey)) {
+        $this->staff = Staff::find($this->storeVisit->staff_id);
+        $this->table = TableQrCode::find($this->storeVisit->table_id);
 
-                $this->staff->increment('scans_total');
-                $this->staff->increment('scans_today');
+        // Load products
+        $this->loadProducts();
+        
+        $this->currency = $this->bar->currency ?? '₦';
+    }
 
-                $this->staff->update([
-                    'last_scanned_at' => now(),
-                ]);
+    protected function phonenumberValidate()
+    {
+        $tokenCookie = request()->cookie('customer_token');
 
-                session()->put($sessionKey, true);
+        if ($tokenCookie) {
+            $this->customer = Customer::where('customer_token', $tokenCookie)
+                ->where('bar_id', $this->storeVisit->bar_id)
+                ->first();
+
+            if ($this->customer) {
+                $this->storeVisit->update(['customer_id' => $this->customer->id]);
             }
         }
+    }
 
-        // TABLE QR 
-        if ($request->routeIs('store.table-link')) {
-            $tableCode = strtoupper($request->route('code'));
-
-            $this->table = TableQrCode::where('bar_id', $this->bar->id)
-                ->where('unique_code', $tableCode)
-                ->whereIn('status', ['active', 'Active', 1])
-                ->firstOrFail();
-
-            session([
-                'store_entry' => [
-                    'type' => 'table',
-                    'code' => $tableCode,
-                ]
-            ]);
-
-            $sessionKey = 'table_scanned_' . $this->table->id;
-
-            if (!session()->has($sessionKey)) {
-
-                $this->table->increment('scans_total');
-                $this->table->increment('scans_today');
-
-                $this->table->update([
-                    'last_scanned_at' => now(),
-                ]);
-
-                session()->put($sessionKey, true);
-            }
-        }
-
-
+    protected function loadProducts()
+    {
         $this->products = Product::where('bar_id', $this->bar->id)
             ->where('status', 'available')
             ->get();
 
         $this->popularProducts = $this->products->where('popularity', 'high');
-
         $this->categories = $this->products->pluck('category')->unique()->values();
+    }
 
-        $this->filteredProducts = $this->popularProducts;
+    // =========================
+    // CART LOGIC
+    // =========================
+
+    public function addToCart($productId, $quantity = 1)
+    {
+        if (!$this->storeVisit || 
+            $this->storeVisit->status !== 'active' || 
+            $this->storeVisit->expires_at < now()) {
+
+            $this->linkExpired = true;
+            return;
+        }
+
+        $product = Product::where('id', $productId)
+            ->where('bar_id', $this->storeVisit->bar_id)
+            ->firstOrFail();
+
+        $cartItem = VisitCartItem::firstOrNew([
+            'store_visit_id' => $this->storeVisit->id,
+            'product_id' => $product->id,
+        ]);
+
+        $cartItem->quantity = ($cartItem->quantity ?? 0) + $quantity;
+        $cartItem->price_snapshot = $product->price;
+        $cartItem->save();
+
+        $this->storeVisit->update([
+            'expires_at' => $this->storeVisit->expires_at->addMinutes(5)
+        ]);
+
+        $this->dispatch('cartUpdated');
     }
 
 
-    public function setCart(array $items)
+
+    public function removeFromCart($productId)
     {
-        session(['store_cart' => $items]);
-        $this->cart = $items;
+        if (!$this->storeVisit) return;
+
+        VisitCartItem::where('store_visit_id', $this->storeVisit->id)
+            ->where('product_id', $productId)
+            ->delete();
+
+        $this->dispatch('cartUpdated');
+    }
+
+    public function clearCart()
+    {
+        if (!$this->storeVisit) return;
+
+        VisitCartItem::where('store_visit_id', $this->storeVisit->id)->delete();
+        $this->dispatch('cartUpdated');
+    }
+
+    public function getCartItemsProperty()
+    {
+        if (!$this->storeVisit) return collect();
+
+        return VisitCartItem::with('product')
+            ->where('store_visit_id', $this->storeVisit->id)
+            ->get();
+    }
+
+    public function getCartTotalProperty()
+    {
+        return $this->cartItems->sum(fn($item) => $item->quantity * $item->price_snapshot);
     }
 
     public function redirectToCheckout()
     {
-        session(['store_cart' => $this->cart]);
-        return redirect()->route('store.checkout', $this->bar->slug);
-    }
+        if (!$this->storeVisit) return;
 
-    protected function initializeCart()
-    {
-        $this->cart = session('store_cart', []);
+        return redirect()->route('store.checkout', [
+            'barSubdomain' => $this->bar->slug,
+            'token' => $this->storeVisit->visit_token,
+        ]);
     }
-
 
     public function render()
     {
-        return view('livewire.store.store-home')
-            ->layout('components.layouts.storeapp');
+        return view('livewire.store.store-home', [
+            'cartItems' => $this->cartItems ?? collect(),
+            'cartTotal' => $this->cartTotal ?? 0,
+            'linkExpired' => $this->linkExpired,
+            'currency' => $this->currency,
+        ])->layout('components.layouts.storeapp');
     }
 }

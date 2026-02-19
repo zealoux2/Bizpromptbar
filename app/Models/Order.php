@@ -16,6 +16,7 @@ class Order extends Model
         'staff_id',
         'table_id',
         'order_number',
+        'store_visit_id',
         'type',
         'total_amount',
         'amount_remitted',
@@ -24,6 +25,9 @@ class Order extends Model
         'status',
         'payment_status',
         'payment_method',
+        'bonus_used',
+        'service_fee_amount',
+        'tax_amount',
     ];
 
     public function bar()
@@ -44,6 +48,11 @@ class Order extends Model
     public function items()
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    public function storeVisit()
+    {
+        return $this->belongsTo(StoreVisit::class);
     }
 
     protected static function boot()

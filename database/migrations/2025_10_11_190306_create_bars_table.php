@@ -23,6 +23,9 @@ return new class extends Migration
             $table->decimal('total_sales', 15, 2)->default(0);
             $table->decimal('total_profit', 15, 2)->default(0);
             $table->decimal('total_loss', 15, 2)->default(0);
+            $table->decimal('tax_fee', 15, 2)->default(0);
+            $table->decimal('service_fee', 15, 2)->default(0);
+            $table->string('bar_status')->default('active');
             $table->timestamps();
         });
     }

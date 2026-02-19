@@ -21,6 +21,8 @@ class Bar extends Model
         'total_sales',
         'total_profit',
         'total_loss',
+        'tax_fee',
+        'service_fee',
         'bar_status',
     ];
 
@@ -32,6 +34,11 @@ class Bar extends Model
     public function staff()
     {
         return $this->hasMany(Staff::class);
+    }
+
+    public function tables()
+    {
+        return $this->hasMany(TableQrCode::class);
     }
 
     public function products()

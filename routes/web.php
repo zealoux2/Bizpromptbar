@@ -22,13 +22,6 @@ use App\Livewire\Owner\PendingOrder;
 use App\Livewire\Owner\StockRecord;
 
 
-use App\Livewire\StaffFolder\Login;
-use App\Livewire\StaffFolder\StaffDashboard;
-
-
-use App\Livewire\Store\StoreHome;
-use App\Livewire\Store\Checkout;
-
 
 Route::domain(env('APP_DOMAIN'))->group(function () {
     Route::get('/', fn () => view('welcome'))->name('home');
@@ -60,19 +53,6 @@ Route::domain(env('APP_DOMAIN'))->group(function () {
 
 });
 
-
-Route::domain('{barSubdomain}.' . env('APP_DOMAIN'))->group(function () {
-    Route::get('/', StoreHome::class)->name('store.home');
-    
-    // Staff link route
-    Route::get('/staff/{id}', StoreHome::class)->name('store.staff-link');
-
-    // Table QR
-    Route::get('/table/{code}', StoreHome::class)->name('store.table-link');
-
-
-    Route::get('/checkout', Checkout::class)->name('store.checkout');
-});
 
 // Route::view('dashboard', 'dashboard')
 //     ->middleware(['auth', 'verified'])

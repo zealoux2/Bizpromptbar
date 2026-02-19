@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    
     @include('partials.head')
 
     
@@ -42,7 +41,7 @@
         </style>
 
 </head>
-<body class="bg-white min-h-screen flex flex-col" style="font-family: 'Afacad', sans-serif;">
+<body class="bg-gray-50 min-h-screen flex flex-col" style="font-family: 'Afacad', sans-serif;">
 
 
     {{ $slot }}
