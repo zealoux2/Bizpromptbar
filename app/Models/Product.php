@@ -12,7 +12,7 @@ class Product extends Model
     protected $fillable = [
         'bar_id',
         'name',
-        'category',
+        'category_id',
         'price',
         'cost_price',
         'quantity',
@@ -31,9 +31,15 @@ class Product extends Model
         return $this->hasMany(OrderItem::class);
     }
 
-    public function category()
+    public function productcategory()
     {
-        return $this->belongsTo(Category::class);
+        return $this->belongsTo(ProductTemplateCategory::class, 'category_id');
+    }
+
+    protected function baseQuery()
+    {
+        return Product::with('productcategory')
+            ->where('bar_id', auth()->user()->bar->id);
     }
 
     // Helper attribute: total sold could be computed via relations

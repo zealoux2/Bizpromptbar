@@ -26,6 +26,7 @@ class Checkout extends Component
 
     public $bonusBalance = 0;
     public $useBonus = false;
+    public $special_note = '';
 
     public function mount($token)
     {
@@ -68,6 +69,10 @@ class Checkout extends Component
             ]);
         }
 
+        $this->validate([
+            'special_note' => 'nullable|string|max:250',
+        ]);
+
         DB::transaction(function () {
 
             $cartItems = $this->storeVisit
@@ -89,6 +94,7 @@ class Checkout extends Component
                 'type' => 'online',
                 'total_amount' => 0,
                 'status' => 'pending',
+                'customer_request' => $this->special_note,
                 'payment_status' => 'unpaid',
                 'payment_method' => $this->payment,
             ]);
@@ -110,8 +116,8 @@ class Checkout extends Component
             $serviceFee = $this->bar->service_fee ?? 0;
             $taxFee = $this->bar->tax_fee ?? 0;
 
-            $serviceAmount = ($grandTotal * $serviceFee) / 100;
-            $taxAmount = ($grandTotal * $taxFee) / 100;
+            $serviceAmount = ceil($grandTotal * $serviceFee) / 100;
+            $taxAmount = ceil($grandTotal * $taxFee) / 100;
 
             $grandTotal += $serviceAmount + $taxAmount;
 

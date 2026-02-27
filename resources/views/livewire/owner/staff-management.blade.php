@@ -1,197 +1,210 @@
 <div class="space-y-8" x-data="{ openModal: false }" x-cloak>
     <!-- Header Section -->
-    <div class="mt-6 px-6">
+    <div class="mt-6">
         <div class="flex justify-between items-center">
-            <div class="flex items-center space-x-3">
-                <div class="p-2 bg-[#78350F] rounded-lg shadow-md">
-                    <i class="fas fa-tags text-white text-lg"></i>
+            <div class="flex items-center space-x-4">
+                <div class="p-2.5 bg-gray-900 rounded-lg">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
                 </div>
                 <div>
-                    <h1 class="text-2xl font-bold text-gray-800">
-                        Staff Management
-                    </h1>
-                    <p class="text-sm text-gray-500 mt-1">
-                        Manage your bar staff, assign roles and monitor activity.
-                    </p>
+                    <h1 class="text-2xl font-semibold text-gray-900 tracking-tight">Staff Management</h1>
+                    <p class="text-sm text-gray-500 mt-1">Manage your team members, assign roles and monitor activity</p>
                 </div>
             </div>
 
-            
-            {{-- 🔘 Button to open modal --}}
             <button @click="openModal = true"
-                class="btn-primary rounded-xl shadow-sm flex items-center gap-2">
-                <i class="fas fa-user-plus"></i>
+                class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-[var(--mainColor)] rounded-md hover:bg-[var(--secColor)] focus:outline-2 focus:ring-2 focus:ring-offset-2 focus:ring-[var(--mainColor)] transition-colors">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
                 Add Staff
             </button>
         </div>
     </div>
 
-    {{-- ✅ Summary Section --}}
+    <!-- Summary Section -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <!-- Total Staff Card -->
-        <div class="bg-white rounded-xl shadow-soft p-4 border border-l-4 border-[var(--mainColor)]">
+        <div class="bg-white rounded-lg border border-gray-200 p-6">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-sm font-medium text-gray-500 uppercase tracking-wide">Total Staff</p>
-                    <p class="text-3xl font-bold text-[var(--mainColor)] mt-2">{{ $totalStaff }}</p>
+                    <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Total Staff</p>
+                    <p class="text-2xl font-semibold text-gray-900 mt-2">{{ $totalStaff }}</p>
                     <p class="text-xs text-gray-400 mt-1">All staff members</p>
                 </div>
-                <div class="p-3 bg-[var(--terColor)] rounded-xl">
-                    <i class="fas fa-users text-[var(--mainColor)] text-2xl"></i>
+                <div class="p-3 bg-gray-100 rounded-lg">
+                    <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
                 </div>
             </div>
         </div>
 
         <!-- Active Staff Card -->
-        <div class="bg-white rounded-xl shadow-soft p-4 border border-l-4 border-green-500">
+        <div class="bg-white rounded-lg border border-gray-200 p-6">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-sm font-medium text-gray-500 uppercase tracking-wide">Active Staff</p>
-                    <p class="text-3xl font-bold text-green-600 mt-2">{{ $activeStaff }}</p>
+                    <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Active Staff</p>
+                    <p class="text-2xl font-semibold text-gray-900 mt-2">{{ $activeStaff }}</p>
                     <p class="text-xs text-gray-400 mt-1">Currently working</p>
                 </div>
-                <div class="p-3 bg-green-50 rounded-xl">
-                    <i class="fas fa-user-check text-green-600 text-2xl"></i>
+                <div class="p-3 bg-green-50 rounded-lg">
+                    <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
                 </div>
             </div>
         </div>
 
         <!-- Inactive Staff Card -->
-        <div class="bg-white rounded-xl shadow-soft p-4 border border-l-4 border-red-500">
+        <div class="bg-white rounded-lg border border-gray-200 p-6">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-sm font-medium text-gray-500 uppercase tracking-wide">Inactive Staff</p>
-                    <p class="text-3xl font-bold text-red-600 mt-2">{{ $inactiveStaff }}</p>
+                    <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Inactive Staff</p>
+                    <p class="text-2xl font-semibold text-gray-900 mt-2">{{ $inactiveStaff }}</p>
                     <p class="text-xs text-gray-400 mt-1">Not available</p>
                 </div>
-                <div class="p-3 bg-red-50 rounded-xl">
-                    <i class="fas fa-user-times text-red-600 text-2xl"></i>
+                <div class="p-3 bg-red-50 rounded-lg">
+                    <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
                 </div>
             </div>
         </div>
     </div>
 
-    <div>
-        {{-- ✅ Staff Table --}}
-        <div class="bg-white rounded-xl shadow-soft p-4 md:p-6 border border-[var(--mainColor)] border-b-4">
-            <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-100">
-                <div class="flex items-center gap-3">
-                    <div class="p-2 bg-[var(--secColor)] rounded-lg shadow">
-                        <i class="fas fa-users text-white text-lg"></i>
+    <!-- Staff Table Section -->
+    <div class="">
+        <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+            <!-- Table Header -->
+            <div class="px-6 py-5 border-b border-gray-200 bg-gray-50/50">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2 bg-gray-900 rounded-lg">
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="text-base font-semibold text-gray-900">Staff Members</h2>
+                            <p class="text-sm text-gray-500">Manage your team members and their access</p>
+                        </div>
                     </div>
-                    <div>
-                        <h2 class="text-xl font-bold text-gray-800">Staff Members</h2>
-                        <p class="text-gray-500 text-sm mt-1">Manage your team members and their access</p>
+                    <div class="text-sm text-gray-500">
+                        {{ $staffList->count() }} of {{ $totalStaff }} staff members
                     </div>
-                </div>
-                <div class="text-sm text-gray-500">
-                    {{ $staffList->count() }} of {{ $totalStaff }} staff members
                 </div>
             </div>
 
-            <div class="overflow-x-auto rounded-xl border border-gray-200">
-                <table class="w-full text-sm">
-                    <thead class="bg-gray-50 text-gray-500 uppercase text-xs">
-                        <tr>
-                            <th class="px-6 py-4 text-left font-medium">Staff Member</th>
-                            <th class="px-6 py-4 text-left font-medium">Login ID</th>
-                            <th class="px-6 py-4 text-left font-medium">Role</th>
-                            <th class="px-6 py-4 text-left font-medium">Contact</th>
-                            <th class="px-6 py-4 text-left font-medium">Status</th>
-                            <!-- <th class="px-6 py-4 text-left font-medium">Access</th> -->
-                            <th class="px-6 py-4 text-right font-medium">Actions</th>
+            <!-- Table -->
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200 whitespace-nowrap">
+                    <thead class="bg-gray-50">
+                        <tr class="text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <th class="px-6 py-3 text-left">Staff Member</th>
+                            <th class="px-6 py-3 text-left">Login ID</th>
+                            <th class="px-6 py-3 text-left">Role</th>
+                            <th class="px-6 py-3 text-left">Contact</th>
+                            <th class="px-6 py-3 text-left">Status</th>
+                            <th class="px-6 py-3 text-right">Actions</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray- text-xs">
+                    <tbody class="bg-white divide-y divide-gray-200">
                         @forelse ($staffList as $staff)
                             <tr class="hover:bg-gray-50 transition-colors duration-150">
                                 <td class="px-6 py-4">
                                     <div class="flex items-center gap-3">
-                                        <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
-                                            <i class="fas fa-user text-green-600 text-sm"></i>
+                                        <div class="w-8 h-8 bg-gray-100 rounded-md flex items-center justify-center">
+                                            <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                            </svg>
                                         </div>
                                         <div>
-                                            <p class="font-medium text-gray-800">{{ $staff->name }}</p>
+                                            <p class="text-sm font-medium text-gray-900">{{ $staff->name }}</p>
                                             <p class="text-xs text-gray-500">{{ $staff->email }}</p>
                                         </div>
                                     </div>
                                 </td>
 
-                                <td class="px-6 py-4">
-                                    <span class="text-xs font-medium">
-                                        {{ $staff->loginid }}
-                                    </span>
-                                </td> 
+                                <td class="px-6 py-4 text-sm text-gray-600">
+                                    {{ $staff->loginid }}
+                                </td>
 
                                 <td class="px-6 py-4">
-                                    <span class="bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-xs font-medium">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700">
                                         {{ $staff->role }}
                                     </span>
                                     @if($staff->assigned_table)
-                                        <p class="text-xs text-gray-500 mt-1">Table: {{ $staff->assigned_table }}</p>
+                                        <p class="text-xs text-gray-500 mt-1">Table {{ $staff->assigned_table }}</p>
                                     @endif
-                                </td> 
+                                </td>
 
-                                <td class="px-6 py-4">
+                                <td class="px-6 py-4 text-sm text-gray-600">
                                     @if($staff->phone_number)
-                                        <div class="flex items-center gap-2 text-gray-600">
-                                            <i class="fas fa-phone text-gray-400 text-xs"></i>
-                                            {{ $staff->phone_number }}
-                                        </div>
+                                        {{ $staff->phone_number }}
                                     @else
-                                        <span class="text-gray-400 text-xs">Not provided</span>
+                                        <span class="text-gray-400">—</span>
                                     @endif
                                 </td>
 
                                 <td class="px-6 py-4">
                                     <div class="flex items-center gap-2">
-                                        <div class="w-2 h-2 rounded-full {{ $staff->status === 'active' ? 'bg-green-500' : 'bg-red-500' }}"></div>
-                                        <span class="px-3 py-1 rounded-full text-xs font-medium {{ $staff->status === 'active' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' }}">
+                                        <div class="w-1.5 h-1.5 rounded-full {{ $staff->status === 'active' ? 'bg-green-500' : 'bg-red-500' }}"></div>
+                                        <span class="text-sm {{ $staff->status === 'active' ? 'text-green-700' : 'text-red-700' }}">
                                             {{ ucfirst($staff->status) }}
                                         </span>
                                     </div>
                                 </td>
 
-                                <!-- <td class="py-4 px-2 flex items-center justify-center">
-                                    <div class="gap-3">
-                                        <a href="{{ asset($staff->qr_code) }}" target="_blank">
-                                            <img src="{{ asset($staff->qr_code) }}" alt="QR Code" class="size-8 rounded object-contain hover:size-10 hover:border hover:border-green-300 mx-auto"/>
-                                        </a>
-
-                                        <button 
-                                            onclick="copyLink('{{ $staff->link }}')" 
-                                            class="text-gray-600 hover:text-green-600 text-xs cursor-pointer pt-2"
-                                            title="Copy link to clipboard"
-                                        >
-                                            <i class="fas fa-link"></i> Copy Link
-                                        </button>
-                                    </div>
-                                </td> -->
-
-                                <td class="px-6 py-4 text-right" x-data="{ open: false }">
-                                    <button @click="open = !open" class="p-2 rounded-lg hover:bg-gray-200 transition cursor-pointer">
-                                        <i class="fas fa-ellipsis-v text-gray-600"></i>
+                                <td class="px-6 py-4 text-right relative" x-data="{ open: false }">
+                                    <button @click="open = !open" 
+                                        class="p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
+                                        </svg>
                                     </button>
 
-                                    <div x-show="open" @click.outside="open = false" x-transition class="absolute right-6 mt-2 mb-6 w-44 bg-white border border-gray-200 rounded-xl shadow-lg z-50">
+                                    <div x-show="open" @click.outside="open = false" 
+                                        x-transition:enter="transition ease-out duration-100"
+                                        x-transition:enter-start="transform opacity-0 scale-95"
+                                        x-transition:enter-end="transform opacity-100 scale-100"
+                                        x-transition:leave="transition ease-in duration-75"
+                                        x-transition:leave-start="transform opacity-100 scale-100"
+                                        x-transition:leave-end="transform opacity-0 scale-95"
+                                        class="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-md shadow-lg z-50 text-left">
                                         
-                                        <button wire:click="editStaff({{ $staff->id }})" class="w-full px-4 py-2 text-left text-sm hover:bg-gray-100 flex items-center gap-2">
-                                            <i class="fas fa-edit text-blue-600"></i>
+                                        <button wire:click="editStaff({{ $staff->id }})" 
+                                            class="w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2">
+                                            <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                            </svg>
                                             Edit
                                         </button>
 
-                                        <!-- Activate / Deactivate -->
-                                        <button wire:click="toggleStatus({{ $staff->id }})" class="w-full px-4 py-2 text-left text-sm hover:bg-gray-100 flex items-center gap-2">
-                                            <i class="fas {{ $staff->status === 'active' ? 'fa-user-slash text-red-600' : 'fa-user-check text-green-600' }}"></i>
-                                            {{ $staff->status === 'active' ? 'Deactivate' : 'Activate' }}
+                                        <button wire:click="toggleStatus({{ $staff->id }})" 
+                                            class="w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2">
+                                            @if($staff->status === 'active')
+                                                <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                                                </svg>
+                                                <span class="text-red-600">Deactivate</span>
+                                            @else
+                                                <svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                </svg>
+                                                <span class="text-green-600">Activate</span>
+                                            @endif
                                         </button>
 
-                                        <!-- Divider -->
-                                        <div class="border-t my-1"></div>
+                                        <div class="border-t border-gray-100 my-1"></div>
 
-                                        <!-- Delete -->
-                                        <button onclick="confirmDeleteStaff({{ $staff->id }})" class="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50 flex items-center gap-2" >
-                                            <i class="fas fa-trash"></i>
+                                        <button onclick="confirmDeleteStaff({{ $staff->id }})" 
+                                            class="w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 flex items-center gap-2">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                            </svg>
                                             Delete
                                         </button>
                                     </div>
@@ -200,10 +213,12 @@
                         @empty
                             <tr>
                                 <td colspan="6" class="px-6 py-12 text-center">
-                                    <div class="flex flex-col items-center justify-center text-gray-400">
-                                        <i class="fas fa-users text-4xl mb-3"></i>
-                                        <p class="font-medium text-gray-500">No staff members yet</p>
-                                        <p class="text-sm mt-1">Add your first staff member to get started</p>
+                                    <div class="flex flex-col items-center justify-center">
+                                        <svg class="h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                                        </svg>
+                                        <p class="mt-2 text-sm font-medium text-gray-900">No staff members yet</p>
+                                        <p class="text-sm text-gray-500">Add your first staff member to get started</p>
                                     </div>
                                 </td>
                             </tr>
@@ -212,131 +227,142 @@
                 </table>
             </div>
         </div>
+    </div>
 
-        {{-- 🧩 Add Staff Modal --}}
-        <div x-show="openModal" x-on:open-staff-modal.window="openModal = true"
-            x-transition.opacity.duration.300ms
-            class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-            <div x-show="openModal"
-                x-transition.scale.duration.300ms @click.away="openModal = false"
-                class="bg-white rounded-xl shadow-xl w-full max-w-2xl relative">
+    <!-- Add/Edit Staff Modal -->
+    <div x-show="openModal" 
+        x-transition:enter="transition ease-out duration-300"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition ease-in duration-200"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+        
+        <div x-show="openModal"
+            x-transition:enter="transition ease-out duration-300"
+            x-transition:enter-start="opacity-0 scale-95"
+            x-transition:enter-end="opacity-100 scale-100"
+            x-transition:leave="transition ease-in duration-200"
+            x-transition:leave-start="opacity-100 scale-100"
+            x-transition:leave-end="opacity-0 scale-95"
+            @click.away="openModal = false"
+            class="bg-white rounded-lg shadow-xl w-full max-w-2xl relative">
 
-                <div class="p-4 text-white rounded-t-xl" style="background-color: var(--mainColor);">
-                    <div class="flex justify-between items-center">
+            <!-- Modal Header -->
+            <div class="px-6 py-5 border-b border-gray-200">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 class="text-lg font-semibold text-gray-900">{{ $isEditing ? 'Edit Staff' : 'Add New Staff' }}</h2>
+                        <p class="text-sm text-gray-500 mt-1">Complete the form below to {{ $isEditing ? 'update' : 'add' }} a staff member</p>
+                    </div>
+                    <button @click="openModal = false" class="text-gray-400 hover:text-gray-600 transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6">
+                <form wire:submit.prevent="{{ $isEditing ? 'updateStaff' : 'addStaff' }}" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
-                            <h2 class="text-2xl font-bold">Add New Sale</h2>
-                            <p class="text-blue-100 mt-1 text-sm">Complete the form below to record a new sale</p>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Full Name
+                            </label>
+                            <input type="text" wire:model="name"
+                                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500" 
+                                placeholder="Enter full name"
+                                required>
+                            @error('name')
+                                <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                            @enderror
                         </div>
 
-                        <button @click="openModal = false" class="text-gray-400 hover:text-gray-600">
-                            <i class="fas fa-times text-lg"></i>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Email
+                            </label>
+                            <input type="email" wire:model="email"
+                                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                                placeholder="Enter email"
+                                required>
+                            @error('email')
+                                <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Phone
+                            </label>
+                            <input type="text" wire:model="phone_number"
+                                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                                placeholder="Enter phone number">
+                            @error('phone_number')
+                                <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div x-data="{ showInput: false }">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Staff Role
+                            </label>
+                            <div class="flex gap-2">
+                                <select x-show="!showInput" wire:model="role" 
+                                    class="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                                    :required="!showInput">
+                                    <option value="">Select Staff Role</option>
+                                    @foreach ($staffcategories as $cat)
+                                        <option value="{{ $cat }}">{{ $cat }}</option>
+                                    @endforeach
+                                </select>
+
+                                <input x-show="showInput" wire:model="role" type="text" 
+                                    class="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500" 
+                                    placeholder="Enter new role"
+                                    :required="showInput">
+
+                                <button type="button" @click="showInput = !showInput"
+                                    class="px-3 py-2 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors">
+                                    <svg x-show="!showInput" class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                                    </svg>
+                                    <svg x-show="showInput" class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                </button>
+                            </div>
+                            @error('role')
+                                <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end pt-4 border-t border-gray-200">
+                        <button type="button" @click="openModal = false"
+                            class="px-4 py-2 mr-3 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--mainColor)] transition-colors">
+                            Cancel
+                        </button>
+                        <button type="submit" 
+                            class="px-4 py-2 text-sm font-medium text-white bg-[var(--mainColor)] rounded-md hover:bg-[var(--secColor)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--mainColor)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            wire:loading.attr="disabled">
+                            <span wire:loading.remove>
+                                {{ $isEditing ? 'Update Staff' : 'Save Staff' }}
+                            </span>
+                            <span wire:loading>
+                                Processing...
+                            </span>
                         </button>
                     </div>
-                </div>
-
-                <div class="mt-6 p-5">
-                    <form wire:submit.prevent="{{ $isEditing ? 'updateStaff' : 'addStaff' }}" class="space-y-6">
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div>
-                                <label class="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
-                                    <i class="fas fa-user text-green-600 text-sm"></i> Full Name
-                                </label>
-                                <input type="text" wire:model="name"
-                                    class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500" required>
-                                @error('name')
-                                    <p class="text-red-500 text-sm mt-2 flex items-center gap-1">
-                                        <i class="fas fa-exclamation-circle"></i>
-                                        {{ $message }}
-                                    </p> 
-                                @enderror
-                            </div>
-
-                            <div>
-                                <label class="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
-                                    <i class="fas fa-envelope text-green-600 text-sm"></i> Email
-                                </label>
-                                <input type="email" wire:model="email"
-                                    class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500" required>
-                                @error('email')
-                                    <p class="text-red-500 text-sm mt-2 flex items-center gap-1">
-                                        <i class="fas fa-exclamation-circle"></i>
-                                        {{ $message }}
-                                    </p> 
-                                @enderror
-                            </div>
-
-                            <div>
-                                <label class="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
-                                    <i class="fas fa-phone text-green-600 text-sm"></i> Phone
-                                </label>
-                                <input type="text" wire:model="phone_number"
-                                    class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500" required>
-                                @error('phone_number')
-                                    <p class="text-red-500 text-sm mt-2 flex items-center gap-1">
-                                        <i class="fas fa-exclamation-circle"></i>
-                                        {{ $message }}
-                                    </p> 
-                                @enderror
-                            </div>
-
-                            <!-- Category -->
-                            <div x-data="{ showInput: false }">
-                                <label class="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
-                                    <i class="fas fa-folder text-green-600 text-sm"></i>
-                                    Staff Role
-                                </label>
-                                
-                                <div class="flex gap-2">
-                                    <select x-show="!showInput" wire:model="role" 
-                                        class="flex-1 border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200" required>
-                                        <option value="">Select Staff Role</option>
-                                        @foreach ($staffcategories as $cat)
-                                            <option value="{{ $cat }}">{{ $cat }}</option>
-                                        @endforeach
-                                    </select>
-
-                                    <input x-show="showInput" wire:model="role" type="text" 
-                                        class="flex-1 border border-gray-300 rounded-xl px-4 py-3 text-sm" 
-                                        placeholder="Enter new Staff Role">
-
-                                    <button type="button" @click="showInput = !showInput"
-                                        class="px-4 py-3 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-all duration-200 shadow-sm hover:shadow">
-                                        <i x-show="!showInput" class="fas fa-plus"></i>
-                                        <i x-show="showInput" class="fas fa-times"></i>
-                                    </button>
-                                </div>
-
-                                @error('role') 
-                                    <p class="text-red-500 text-sm mt-2 flex items-center gap-1">
-                                        <i class="fas fa-exclamation-circle"></i>
-                                        {{ $message }}
-                                    </p> 
-                                @enderror
-                            </div>
-                        </div>
-
-
-                        <div class="flex justify-end pt-4 border-t border-gray-100">
-                            <button type="submit" wire:loading.attr="disabled" class="btn-primary shadow-sm hover:shadow flex items-center gap-2">
-                                
-                                <span wire:loading.remove>
-                                    <i class="fas fa-save mr-2"></i>
-                                    Save Staff Member
-                                </span>
-                                <span wire:loading>
-                                    <i class="fas fa-spinner fa-spin mr-2"></i>
-                                    Processing...
-                                </span>
-                            </button>
-                        </div>
-                    </form>
-                </div>
+                </form>
             </div>
         </div>
     </div>
 
-
-
+    <!-- JavaScript remains the same as it's functional -->
     <script>
         document.addEventListener('livewire:init', () => {
             Livewire.on('open-staff-modal', () => {
@@ -355,9 +381,7 @@
             });
         });
     </script>
-    
 
-    <!-- ✅ SweetAlert Delete Staff Notifications -->
     <script>
         function confirmDeleteStaff(id) {
             Swal.fire({
@@ -366,7 +390,9 @@
                 icon: "warning",
                 showCancelButton: true,
                 confirmButtonText: "Yes, delete",
-                cancelButtonText: "Cancel"
+                cancelButtonText: "Cancel",
+                confirmButtonColor: "#EF4444",
+                cancelButtonColor: "#6B7280"
             }).then((result) => {
                 if (result.isConfirmed) {
                     Livewire.dispatch('delete-staff', { id });
@@ -374,7 +400,6 @@
             });
         }
 
-        
         document.addEventListener('livewire:init', () => {
             Livewire.on('staff-deleted', ({ message }) => {
                 Swal.fire({
@@ -392,7 +417,6 @@
         });
     </script>
 
-    <!-- ✅ SweetAlert Copy Staff Link Notifications -->
     <script>
         function copyLink(link) {
             if (navigator.clipboard && window.isSecureContext) {
@@ -407,7 +431,6 @@
                     });
                 }).catch(() => showCopyError());
             } else {
-                // ✅ Fallback for insecure origins
                 const textArea = document.createElement("textarea");
                 textArea.value = link;
                 document.body.appendChild(textArea);
@@ -441,7 +464,6 @@
         }
     </script>
 
-    <!-- ✅ SweetAlert Staff Added Notifications -->
     <script>
         window.addEventListener('staff-added', event => {
             Swal.fire({
@@ -449,26 +471,26 @@
                 text: event.detail.message,
                 icon: 'success',
                 confirmButtonText: 'Okay',
-                confirmButtonColor: '#10B981', // Tailwind green-500
+                confirmButtonColor: '#10B981',
                 backdrop: true
             });
         });
     </script>
-          
-    
-    <!-- ✅ SweetAlert Staff Status Changed Notifications -->
+
     <script>
         window.addEventListener('status-changed', event => {
             Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: event.detail.status === 'active' ? 'success' : 'warning',
                 title: event.detail.status === 'active' ? 'Activated!' : 'Deactivated!',
                 text: event.detail.message,
-                icon: event.detail.status === 'active' ? 'success' : 'warning',
-                confirmButtonColor: '#10B981',
-                timer: 2000,
-                timerProgressBar: true,
                 showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true,
+                background: '#fff',
+                iconColor: event.detail.status === 'active' ? '#10B981' : '#F59E0B'
             });
         });
     </script>
-
 </div>

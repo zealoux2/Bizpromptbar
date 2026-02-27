@@ -1,4 +1,4 @@
-<div class=""  x-data="storeUI($wire)" x-init="init()" x-data="{ cartOpen: false, cartOpenDesktop: false }">
+<div class=""  x-data="storeUI($wire)" x-init="init()">
 
     @if($linkExpired)
         <div class="min-h-screen flex items-center justify-center text-center px-6">
@@ -15,14 +15,14 @@
         <!-- Header -->
         @include('livewire.store.header')
 
-        @if($customer->name != null)
+        @if($customer)
             <div class="text-green-800 px-4 sm:px-6 lg:px-8 mt-6">
                 <strong class="font-bold">Welcome back, {{ $customer->name }}!</strong>
             </div>
         @endif
 
         <!-- Main Content -->
-         <main class="px-4 sm:px-6 lg:px-8 py-6 lg:py-10 max-w-7xl mx-auto">
+         <main class="px-4 sm:px-6 lg:px-8 py-6 lg:py-10 max-w-7xl mx-auto"  x-cloak>
             <!-- Header -->
             <div class="mb-8">
                 <div class="flex justify-between items-center">
@@ -62,9 +62,12 @@
                             <span>Popular Drinks</span>
                         </button>
                         @foreach($categories as $category)
-                            <button @click="setCategory('{{ $category }}')" :class="buttonClass('{{ $category }}')" class="flex items-center space-x-3 rounded-full px-5 py-3 border-2 font-medium transition-all duration-300 flex-shrink-0 whitespace-nowrap hover:shadow-md">
+                            <button 
+                                @click="setCategory({ id: {{ $category['id'] }}, name: '{{ $category['name'] }}' })"
+                                :class="buttonClass('{{ $category['name'] }}')"
+                                class="flex items-center space-x-3 rounded-full px-5 py-3 border-2 font-medium transition-all duration-300 flex-shrink-0 whitespace-nowrap hover:shadow-md">
                                 <img src="/images/winesvg.png" class="w-5 h-5" alt="">
-                                <span>{{ $category }}</span>
+                                <span>{{ $category['name'] }}</span>
                             </button>
                         @endforeach
                     </div>
@@ -249,16 +252,27 @@
                                     <span>Clear Cart</span>
                                 </button>
 
-                                <button @click="goToCheckout()" :disabled="loading" class="w-full btn-secondary flex items-center justify-center gap-2">
-                                    <span x-show="!loading">Checkout</span>
-                                    <span x-show="loading" class="flex items-center gap-2">
-                                        <svg class="animate-spin h-4 w-4" viewBox="0 0 24 24">
-                                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4l3-3-3-3v4a12 12 0 00-12 12h4z"></path>
-                                        </svg>
-                                        Processing...
-                                    </span>
+                                <button @click="goToCheckout()" 
+                                    :disabled="loading || cart.length === 0" 
+                                    class="btn-secondary w-full relative group overflow-hidden rounded-xl disabled:opacity-50 disabled:cursor-not-allowed">
+                                
+                                    <!-- Button Content -->
+                                    <div class="relative flex items-center justify-center gap-3">
+                                        <span x-show="!loading">
+                                            <i class="fas fa-lock mr-2"></i>
+                                            Checkout
+                                        </span>
+                                        <span x-show="loading" class="flex items-center gap-3">
+                                            <svg class="animate-spin h-5 w-5 text-white" viewBox="0 0 24 24">
+                                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4l3-3-3-3v4a12 12 0 00-12 12h4z"></path>
+                                            </svg>
+                                            Processing...
+                                        </span>
+                                    </div>
+                                    
                                 </button>
+
                             </div>
                         </div>
                     </div>
@@ -278,6 +292,7 @@
                 cart: [],
                 cartOpen: false,
                 search: '',
+                loading: false,
                 currency: @js($currency ?? '₦'),
 
                 init() {
@@ -305,10 +320,8 @@
 
 
                 get filteredProducts() {
-
                     if (this.search.trim() !== '') {
                         const term = this.search.toLowerCase();
-
                         return this.products.filter(p =>
                             p.name.toLowerCase().includes(term) ||
                             (p.description && p.description.toLowerCase().includes(term))
@@ -319,19 +332,20 @@
                         return this.popularProducts;
                     }
 
-                    return this.products.filter(p => p.category === this.activeCategory);
+                    return this.products.filter(p => p.category_id === this.activeCategory.id);
                 },
 
 
                 setCategory(cat) {
-                    this.activeCategory = cat;
+                    this.activeCategory = cat; // cat is now {id, name} object for normal categories
                 },
 
-                buttonClass(cat) {
-                    return this.activeCategory === cat
-                        ? 'text-gray-50 bg-[var(--secColor)] shadow-md border-none'
-                        : 'text-gray-800 border-gray-300 hover:border-black';
+                buttonClass(catName) {
+                    if (this.activeCategory === 'Popular Drinks' && catName === 'Popular Drinks') return 'text-gray-50 bg-[var(--secColor)] shadow-md border-none';
+                    if (this.activeCategory.name && this.activeCategory.name === catName) return 'text-gray-50 bg-[var(--secColor)] shadow-md border-none';
+                    return 'text-gray-800 border-gray-300 hover:border-black';
                 },
+
 
                 increaseQty(id) { this.qty[id]++; },
                 decreaseQty(id) { if (this.qty[id] > 1) this.qty[id]--; },
@@ -356,7 +370,7 @@
 
                     this.qty[product.id] = 1;
 
-                    this.cartOpen = true;
+                    this.cartOpen = false;
                     this.cartOpenDesktop = this.cart.length > 0;
 
                     Swal.fire({

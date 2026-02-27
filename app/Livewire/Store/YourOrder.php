@@ -67,9 +67,10 @@ class YourOrder extends Component
     {
         $this->validate([
             'name' => 'nullable|string|max:255',
-            'phone' => 'nullable|regex:/^\+?[1-9]\d{1,14}$/',
+            'phone' => 'required',
             'sms_opt_in' => 'boolean',
         ]);
+
 
         if ($this->phone) {
 
@@ -86,11 +87,13 @@ class YourOrder extends Component
             );
 
             $this->storeVisit->update(['customer_id' => $customer->id]);
+            $this->order->update(['customer_id' => $customer->id]);
 
             cookie()->queue(
                 cookie('customer_token', $customer->customer_token, 60 * 24 * 365)
             );
 
+            return;
         }
 
 
@@ -111,9 +114,7 @@ class YourOrder extends Component
 
         if ($newStatus && $newStatus !== $this->order->status) {
             $this->order->status = $newStatus;
-
-            
-            $this->resetPage();
+            $this->order->updated_at = now();
         }
     }
 

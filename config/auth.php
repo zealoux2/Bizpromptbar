@@ -41,8 +41,17 @@ return [
             'provider' => 'users',
         ],
 
-        'staff' => [
+        'super_admin' => [
             'driver' => 'session',
+            'provider' => 'super_admins',
+        ],
+
+        'staff' => [
+            'driver' => 'session', // for login
+            'provider' => 'staff',
+        ],
+        'staff-api' => [
+            'driver' => 'sanctum', // for API token
             'provider' => 'staff',
         ],
     ],
@@ -74,6 +83,12 @@ return [
             'driver' => 'eloquent',
             'model' => App\Models\Staff::class,
         ],
+
+
+        'super_admins' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\SuperAdmin::class,
+        ],
         
         // 'users' => [
         //     'driver' => 'database',
@@ -103,6 +118,20 @@ return [
     'passwords' => [
         'users' => [
             'provider' => 'users',
+            'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
+            'expire' => 60,
+            'throttle' => 60,
+        ],
+
+        'staff' => [
+            'provider' => 'staff',
+            'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
+            'expire' => 60,
+            'throttle' => 60,
+        ],
+
+        'super_admins' => [
+            'provider' => 'super_admins',
             'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
             'expire' => 60,
             'throttle' => 60,

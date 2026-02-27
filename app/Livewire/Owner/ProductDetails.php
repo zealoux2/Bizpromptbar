@@ -28,6 +28,8 @@ class ProductDetails extends Component
     public array $selectedProducts = [];
     public bool $selectAll = false;
 
+    
+
     public function updatedSearch()
     {
         $this->resetPage();
@@ -45,11 +47,10 @@ class ProductDetails extends Component
 
     protected function baseQuery(): Builder
     {
-        $user = Auth::user();
-        $bar = $user->bar;
+        $bar = auth()->user()?->bar;
 
         if (!$bar) {
-            return Product::query()->whereNull('id'); 
+            return Product::query()->whereNull('id');
         }
 
         return Product::query()->where('bar_id', $bar->id);
@@ -70,55 +71,52 @@ class ProductDetails extends Component
         return Product::where('bar_id', $bar->id)
             ->selectRaw("
                 COUNT(*) as total,
-                SUM(status = 'available') as available,
-                SUM(status = 'unavailable') as unavailable
+                SUM(CASE WHEN status = 'available' THEN 1 ELSE 0 END) as available,
+                SUM(CASE WHEN status = 'unavailable' THEN 1 ELSE 0 END) as unavailable
             ")
             ->first();
+    }
+
+    protected function filteredQuery()
+    {
+        $query = $this->baseQuery()->with('productcategory');
+
+        if ($this->search) {
+            $query->where(function ($q) {
+                $q->where('name', 'like', '%' . $this->search . '%')
+                ->orWhereHas('productcategory', function ($sub) {
+                    $sub->where('name', 'like', '%' . $this->search . '%');
+                });
+            });
+        }
+
+        if ($this->productStatus) {
+            $query->where('status', $this->productStatus);
+        }
+
+        return $query;
     }
 
 
     public function getPaginatedProductsProperty()
     {
-        $query = $this->baseQuery();
-
-        if ($this->search) {
-            $query->where(function ($q) {
-                $q->where('name', 'like', '%' . $this->search . '%')
-                  ->orWhere('category', 'like', '%' . $this->search . '%');
-            });
-        }
-
-        if ($this->productStatus) {
-            // assuming status values 'available' / 'unavailable' (or 'finished')
-            $query->where('status', $this->productStatus);
-        }
-
-        $query->orderBy('category')->orderBy('name');
-
-        return $query->paginate((int) $this->perPage);
+        return $this->filteredQuery()
+            ->leftJoin('product_template_categories as c', 'products.category_id', '=', 'c.id')
+            ->orderBy('c.name')
+            ->orderBy('products.name')
+            ->select('products.*')
+            ->paginate((int) $this->perPage);
     }
 
     public function getGroupedProductsProperty()
     {
-        $query = $this->baseQuery();
+        $collection = $this->filteredQuery()
+            ->orderBy('category_id')
+            ->orderBy('name')
+            ->get();
 
-        if ($this->search) {
-            $query->where(function ($q) {
-                $q->where('name', 'like', '%' . $this->search . '%')
-                  ->orWhere('category', 'like', '%' . $this->search . '%');
-            });
-        }
-
-        if ($this->productStatus) {
-            $query->where('status', $this->productStatus);
-        }
-
-
-        $collection = $query->orderBy('category')->orderBy('name')->get();
-
-        // Group by category, fallback to 'Uncategorized' if null/empty
         return $collection->groupBy(function ($item) {
-            return $item->category ?: 'Uncategorized';
+            return $item->productcategory?->name ?? 'Uncategorized';
         });
     }
 
@@ -143,8 +141,10 @@ class ProductDetails extends Component
         
         session()->flash('deleted', 'Product deleted successfully!');
 
+        $this->resetPage();
+
         // Use Livewire redirect
-        $this->redirect(request()->header('referer') ?? route('owner.product-details'));
+        $this->redirect(request()->header('referer') ?? route('dashboard.product-details'));
         
     }
 
@@ -185,6 +185,8 @@ class ProductDetails extends Component
         $this->reset(['selectedProducts', 'selectAll']);
 
         session()->flash('success', 'Selected products deleted.'); 
+
+        $this->resetPage();
 
         $this->redirect(request()->header('referer') ?? route('dashboard.product-details'));
     }

@@ -29,6 +29,10 @@ Route::domain(env('APP_DOMAIN'))->group(function () {
 
     Route::middleware(['auth'])->group(function () {
         Route::get('/dashboard', Dashboard::class)->name('dashboard');
+
+        Route::get('/websitepage', Dashboard::class)->name('dashboard.websitepage');
+
+
         
 
         //PRODUCT MANAGEMENT ROUTES

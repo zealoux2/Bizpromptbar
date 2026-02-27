@@ -2,243 +2,254 @@
     <!-- Header Section -->
     <div class="mt-6 px-6">
         <div class="md:flex justify-between items-center">
-            <div class="flex items-center space-x-3">
-                <div class="p-2 bg-[#78350F] rounded-lg shadow-md">
-                    <i class="fas fa-tags text-white text-lg"></i>
+            <div class="flex items-center space-x-4">
+                <div class="p-2.5 rounded-lg" style="background-color: var(--mainColor);">
+                    <i class="fas fa-qrcode text-white text-lg"></i>
                 </div>
                 <div>
-                    <h1 class="text-2xl font-bold text-gray-800">
-                        Staff Qr-Code Management
+                    <h1 class="text-2xl font-semibold text-gray-900 tracking-tight">
+                        Staff QR-Code Management
                     </h1>
                     <p class="text-sm text-gray-500 mt-1">
-                        Manage your Staff Qr-Code, delete Qr-Code and monitor activity.
+                        Manage staff QR codes, track scans and monitor activity
                     </p>
-                </div>
-            </div>
-
-            
-        </div>
-    </div>
-
-    
-    {{-- ✅ Summary Section --}}
-    <!-- Product Overview Card -->
-    <div class="mt-6">
-        <div class="bg-white rounded-xl shadow-soft p-6 border border-gray-100">
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4">
-                <div>
-                    <h3 class="text-xl font-semibold text-gray-800 flex items-center gap-2">
-                        <i class="fas fa-chart-line text-[var(--mainColor)]"></i>
-                        Staff Qr-Code Overview
-                    </h3>
-                    <p class="text-gray-500 text-sm mt-1">
-                        Summary of your bar's Staff Qr-Code statistics
-                    </p>
-                </div>
-            </div>
-
-            <!-- Progress Bar -->
-            <div class="w-full bg-gray-200 rounded-full h-0.5 mb-6">
-                <div class="bg-[var(--mainColor)] h-0.5 rounded-full transition-all duration-500" style="width: 45%"></div>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <!-- Total Staff Card -->
-                <div class="bg-white rounded-xl shadow-soft p-4 border border-l-4 border-[var(--mainColor)]">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-sm font-medium text-gray-500 uppercase tracking-wide">Table QR-Code</p>
-                            <h3 class="text-3xl font-bold text-[var(--mainColor)] mt-2">{{$totalQrCode}}</h3>
-                            <p class="text-xs text-gray-400 mt-1">Total number of staff qr-code</p>
-                        </div>
-                        <div class="p-3 bg-[var(--terColor)] rounded-xl">
-                            <i class="fas fa-users text-[var(--mainColor)] text-2xl"></i>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Active Staff Card -->
-                <div class="bg-white rounded-xl shadow-soft p-4 border border-l-4 border-green-500">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-sm font-medium text-gray-500 uppercase tracking-wide">Active QR-Code</p>
-                            <h3 class="text-3xl font-bold text-green-600 mt-2">{{$activeQrCode}}</h3>
-                            <p class="text-xs text-gray-400 mt-1">Total number of Active qr-code</p>
-                        </div>
-                        <div class="p-3 bg-green-50 rounded-xl">
-                            <i class="fas fa-user-check text-green-600 text-2xl"></i>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Inactive Staff Card -->
-                <div class="bg-white rounded-xl shadow-soft p-4 border border-l-4 border-red-500">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-sm font-medium text-gray-500 uppercase tracking-wide">Inactive Staff</p>
-                            <h3 class="text-3xl font-bold text-red-600 mt-2">{{$inactiveQrCode}}</h3>
-                            <p class="text-xs text-gray-400 mt-1">Total number of inactive qr-code</p>
-                        </div>
-                        <div class="p-3 bg-red-50 rounded-xl">
-                            <i class="fas fa-user-times text-red-600 text-2xl"></i>
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-    
-    {{-- ✅ QrCode Staff --}}
-    <div class="bg-white rounded-xl shadow-soft p-4 md:p-6 border border-[var(--mainColor)] border-b-4">
-        <div class="flex flex-wrap gap-4 items-center justify-between mb-6 pb-4 border-b border-gray-100">
-            @if(count($selectedStaffQrcode) > 0)
-                <button onclick="confirmBulkDelete()"
-                    @if(empty($selectedStaffQrcode)) disabled @endif
-                    class="bg-red-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-red-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                    Delete Selected ({{ count($selectedStaffQrcode) }})
-                </button>
-            @endif
-            
-            <select wire:model.live="perPage" class="border border-gray-300 rounded-lg h-10 w-20 px-3 bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200">
-                <option value="10">10</option>
-                <option value="25">25</option>
-                <option value="50">50</option>
-                <option value="100">100</option>
-            </select>
+    <!-- Summary Section -->
+    <div class="mt-6 px-6">
+        <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+            <div class="px-6 py-5 border-b border-gray-200 bg-gray-50/50">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center">
+                    <div>
+                        <h3 class="text-base font-semibold text-gray-900 flex items-center gap-2">
+                            <i class="fas fa-chart-line" style="color: var(--mainColor);"></i>
+                            Staff QR Code Overview
+                        </h3>
+                        <p class="text-sm text-gray-500 mt-1">
+                            Summary of your staff QR code statistics
+                        </p>
+                    </div>
+                </div>
+            </div>
 
-            <div class="text-sm text-gray-500">
-                {{ $QrCodeList->count() }} of {{ $totalQrCode }} staff Qr-Code
+            <div class="p-6">
+                <!-- Progress Bar -->
+                <div class="w-full bg-gray-100 rounded-full h-1 mb-8">
+                    <div class="h-1 rounded-full transition-all duration-500" style="width: 45%; background-color: var(--mainColor);"></div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Total QR Codes Card -->
+                    <div class="bg-white rounded-lg border border-gray-200 p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Total QR Codes</p>
+                                <p class="text-2xl font-semibold mt-2" style="color: var(--mainColor);">{{$totalQrCode}}</p>
+                                <p class="text-xs text-gray-400 mt-1">Total staff QR codes</p>
+                            </div>
+                            <div class="p-3 bg-gray-100 rounded-lg">
+                                <i class="fas fa-users text-xl" style="color: var(--mainColor);"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Active QR Codes Card -->
+                    <div class="bg-white rounded-lg border border-gray-200 p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Active QR Codes</p>
+                                <p class="text-2xl font-semibold text-green-600 mt-2">{{$activeQrCode}}</p>
+                                <p class="text-xs text-gray-400 mt-1">Currently active</p>
+                            </div>
+                            <div class="p-3 bg-green-50 rounded-lg">
+                                <i class="fas fa-check-circle text-green-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Inactive QR Codes Card -->
+                    <div class="bg-white rounded-lg border border-gray-200 p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Inactive QR Codes</p>
+                                <p class="text-2xl font-semibold text-red-600 mt-2">{{$inactiveQrCode}}</p>
+                                <p class="text-xs text-gray-400 mt-1">Currently inactive</p>
+                            </div>
+                            <div class="p-3 bg-red-50 rounded-lg">
+                                <i class="fas fa-times-circle text-red-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
+    </div>
 
-        <div class="overflow-x-auto rounded-xl border border-gray-200">
-            <table class="w-full text-sm text-nowrap">
-                <thead class="bg-gray-50 text-gray-500 uppercase text-xs">
-                    <tr>
-                        <th class="p-4 text-center">
-                            <input type="checkbox" wire:model.live="selectAll" class="rounded border-gray-300"
-                            >
-                        </th>
-                        <th class="px-6 py-4 text-left font-medium">#</th>
-                        <th class="px-6 py-4 text-left font-medium">Staff Name</th>
-                        <th class="px-6 py-4 text-center font-medium">Today's Scan</th>
-                        <th class="px-6 py-4 text-center font-medium">Total Scan</th>
-                        <th class="px-6 py-4 text-center font-medium">Status</th>
-                        <th class="px-6 py-4 text-center font-medium">Qr Code</th>
-                        <th class="px-6 py-4 text-center font-medium">Last Scan</th>
-                        <th class="px-6 py-4 text-right font-medium">Actions</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-100 text-xs">
-                    @forelse ($QrCodeList as $staffqr)
-                        <tr class="hover:bg-gray-50 transition-colors duration-150">
-                            <td class="p-4 text-center">
-                                <input type="checkbox" wire:model.live="selectedStaffQrcode" value="{{ $staffqr->id }}" class="rounded border-gray-300">
-                            </td>
+    <!-- QR Code Staff Table -->
+    <div class="px-6">
+        <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+            <!-- Table Header -->
+            <div class="px-6 py-5 border-b border-gray-200 bg-gray-50/50">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    @if(count($selectedStaffQrcode) > 0)
+                        <button onclick="confirmBulkDelete()"
+                            @if(empty($selectedStaffQrcode)) disabled @endif
+                            class="inline-flex items-center px-3 py-2 text-sm font-medium text-red-700 bg-red-50 border border-red-200 rounded-md hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                            <i class="fas fa-trash mr-2"></i>
+                            Delete Selected ({{ count($selectedStaffQrcode) }})
+                        </button>
+                    @endif
 
-                            <td class="px-6 py-4">
-                                <p class="font-medium text-gray-800">{{ $loop->iteration }}</p>
-                            </td>
+                    <div class="flex items-center gap-3 ml-auto">
+                        <select wire:model.live="perPage" 
+                            class="pl-3 pr-8 py-2 text-sm border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500">
+                            <option value="10">10 per page</option>
+                            <option value="25">25 per page</option>
+                            <option value="50">50 per page</option>
+                            <option value="100">100 per page</option>
+                        </select>
 
-                            <td class="px-6 py-4">
-                                <p class="font-medium text-gray-800">{{ $staffqr->name }}</p>
-                            </td>
+                        <div class="text-sm text-gray-600">
+                            {{ $QrCodeList->count() }} of {{ $totalQrCode }} staff QR codes
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-                            <td class="py-4 px-6">
-                                <p class="font-medium text-center text-gray-800">{{ $staffqr->scans_today }}</p>
-                            </td>
+            <!-- Table -->
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200 whitespace-nowrap">
+                    <thead class="bg-gray-50">
+                        <tr class="text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <th class="px-4 py-3 text-center w-12">
+                                <input type="checkbox" wire:model.live="selectAll" 
+                                    class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                            </th>
+                            <th class="px-6 py-3 text-left">#</th>
+                            <th class="px-6 py-3 text-left">Staff Name</th>
+                            <th class="px-6 py-3 text-center">Today's Scan</th>
+                            <th class="px-6 py-3 text-center">Total Scan</th>
+                            <th class="px-6 py-3 text-center">Status</th>
+                            <th class="px-6 py-3 text-center">QR Code</th>
+                            <th class="px-6 py-3 text-center">Last Scan</th>
+                            <th class="px-6 py-3 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        @forelse ($QrCodeList as $staffqr)
+                            <tr class="hover:bg-gray-50 transition-colors duration-150">
+                                <td class="px-4 py-3 text-center">
+                                    <input type="checkbox" wire:model.live="selectedStaffQrcode" value="{{ $staffqr->id }}" 
+                                        class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                </td>
 
-                            <td class="py-4 px-6">
-                                <p class="font-medium text-center text-gray-800">{{ $staffqr->scans_total }}</p>
-                            </td>
+                                <td class="px-6 py-3 text-sm text-gray-600">
+                                    {{ $loop->iteration }}
+                                </td>
 
+                                <td class="px-6 py-3">
+                                    <p class="text-sm font-medium text-gray-900">{{ $staffqr->name }}</p>
+                                </td>
 
-                            <td class="px-6 py-4">
-                                <span class="px-3 py-1 rounded-full text-xs font-medium {{ $staffqr->status === 'active' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' }}">
-                                    {{ ucfirst($staffqr->status) }}
-                                </span>
-                            </td>
+                                <td class="px-6 py-3 text-sm text-gray-600 text-center">
+                                    {{ $staffqr->scans_today }}
+                                </td>
 
-                            <td class="py-4 px-6">
-                                <a href="{{ asset($staffqr->qr_code) }}" target="_blank">
-                                    <img src="{{ asset($staffqr->qr_code) }}" alt="QR Code" class="size-8 rounded object-contain hover:size-10 hover:border hover:border-green-300 mx-auto"/>
-                                </a>
+                                <td class="px-6 py-3 text-sm text-gray-600 text-center">
+                                    {{ $staffqr->scans_total }}
+                                </td>
 
-                                <button 
-                                    onclick="copyLink('{{ $staffqr->link }}')" 
-                                    class="text-blue-600 hover:text-green-600 text-xs text-center cursor-pointer pt-2 underline"
-                                    title="Copy link to clipboard"
-                                >
-                                    <i class="fas fa-link text-center"></i> Copy Link
-                                </button>
-                            </td>
+                                <td class="px-6 py-3 text-center">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                                        {{ $staffqr->status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
+                                        {{ ucfirst($staffqr->status) }}
+                                    </span>
+                                </td>
 
-                            <td class="py-4 px-6">
-                                <p class="font-medium text-center text-gray-800">{{ $staffqr->last_scanned_at ? $staffqr->last_scanned_at->format('H:i:Y') : '00:00:0000'}}</p>
-                            </td>
+                                <td class="px-6 py-3">
+                                    <div class="flex flex-col items-center">
+                                        <a href="{{ asset($staffqr->qr_code) }}" target="_blank">
+                                            <img src="{{ asset($staffqr->qr_code) }}" alt="QR Code" 
+                                                class="w-8 h-8 object-contain border border-gray-200 rounded hover:border-gray-400 transition-colors">
+                                        </a>
+                                        <button onclick="copyLink('{{ $staffqr->link }}')" 
+                                            class="mt-1 text-xs text-blue-600 hover:text-blue-800 flex items-center gap-1">
+                                            <i class="fas fa-link"></i>
+                                            Copy Link
+                                        </button>
+                                    </div>
+                                </td>
 
-                            <td class="px-6 py-4 text-right" x-data="{ open: false }">
-                                <button @click="open = !open" class="p-2 rounded-lg hover:bg-gray-200 transition cursor-pointer">
-                                    <i class="fas fa-ellipsis-v text-gray-600"></i>
-                                </button>
+                                <td class="px-6 py-3 text-sm text-gray-600 text-center">
+                                    {{ $staffqr->last_scanned_at ? $staffqr->last_scanned_at->format('Y-m-d H:i') : 'Never' }}
+                                </td>
 
-                                <div x-show="open" @click.outside="open = false" x-transition class="absolute right-6 mt-2 mb-6 w-44 bg-white border border-gray-200 rounded-xl shadow-lg z-50">
-                                    
-                                    <!-- <button wire:click="editStaff({{ $staffqr->id }})" class="w-full px-4 py-2 text-left text-sm hover:bg-gray-100 flex items-center gap-2">
-                                        <i class="fas fa-edit text-blue-600"></i>
-                                        Edit
-                                    </button> -->
-
-                                    <!-- Activate / Deactivate -->
-                                    <button wire:click="toggleStatus({{ $staffqr->id }})" class="w-full px-4 py-2 text-left text-sm hover:bg-gray-100 flex items-center gap-2">
-                                        <i class="fas {{ $staffqr->status === 'active' ? 'fa-user-slash text-red-600' : 'fa-user-check text-green-600' }}"></i>
-                                        {{ $staffqr->status === 'active' ? 'Deactivate' : 'Activate' }}
+                                <td class="px-6 py-3 text-right relative" x-data="{ open: false }">
+                                    <button @click="open = !open" 
+                                        class="p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors">
+                                        <i class="fas fa-ellipsis-v text-gray-600"></i>
                                     </button>
 
-                                    <!-- Divider -->
-                                    <div class="border-t my-1"></div>
+                                    <div x-show="open" @click.outside="open = false" 
+                                        x-transition:enter="transition ease-out duration-100"
+                                        x-transition:enter-start="transform opacity-0 scale-95"
+                                        x-transition:enter-end="transform opacity-100 scale-100"
+                                        x-transition:leave="transition ease-in duration-75"
+                                        x-transition:leave-start="transform opacity-100 scale-100"
+                                        x-transition:leave-end="transform opacity-0 scale-95"
+                                        class="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-md shadow-lg z-50 text-left">
+                                        
+                                        <!-- Activate / Deactivate -->
+                                        <button wire:click="toggleStatus({{ $staffqr->id }})" 
+                                            class="w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2">
+                                            @if($staffqr->status === 'active')
+                                                <i class="fas fa-user-slash text-red-500 w-4"></i>
+                                                <span class="text-red-600">Deactivate</span>
+                                            @else
+                                                <i class="fas fa-user-check text-green-500 w-4"></i>
+                                                <span class="text-green-600">Activate</span>
+                                            @endif
+                                        </button>
 
-                                    <!-- Delete -->
-                                    <button onclick="confirmDelete({{ $staffqr->id }})" class="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50 flex items-center gap-2">
-                                        <i class="fas fa-trash"></i>
-                                        Delete
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="6" class="px-6 py-12 text-center">
-                                <div class="flex flex-col items-center justify-center text-gray-400">
-                                    <i class="fas fa-users text-4xl mb-3"></i>
-                                    <p class="font-medium text-gray-500">No staff members yet</p>
-                                    <p class="text-sm mt-1">Add your first staff member to get started</p>
-                                </div>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-            <div class="p-4">
+                                        <div class="border-t border-gray-100 my-1"></div>
+
+                                        <!-- Delete -->
+                                        <button onclick="confirmDelete({{ $staffqr->id }})" 
+                                            class="w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 flex items-center gap-2">
+                                            <i class="fas fa-trash w-4"></i>
+                                            Delete
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="9" class="px-6 py-12 text-center">
+                                    <div class="flex flex-col items-center justify-center">
+                                        <i class="fas fa-qrcode text-4xl text-gray-300 mb-3"></i>
+                                        <p class="text-sm font-medium text-gray-900">No staff QR codes found</p>
+                                        <p class="text-sm text-gray-500 mt-1">Generate staff QR codes to get started</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="px-6 py-4 bg-gray-50 border-t border-gray-200">
                 {{ $QrCodeList->links() }}
             </div>
         </div>
-
-        <select wire:model.live="perPage" class="border border-gray-300 rounded-lg mt-5 h-10 px-3 bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200">
-            <option value="10">10</option>
-            <option value="25">25</option>
-            <option value="50">50</option>
-            <option value="100">100</option>
-        </select>
     </div>
 
-    
-    <!--SweetAlert Delete Confirmations -->
+    <!-- JavaScript (unchanged - functional only) -->
     <script>
         document.addEventListener('livewire:init', () => {
-
-            // SINGLE DELETE (unchanged)
             window.confirmDelete = function(staffqrId) {
                 Swal.fire({
                     title: "Are you sure?",
@@ -251,22 +262,19 @@
                     cancelButtonText: "No, cancel!"
                 }).then((result) => {
                     if (result.isConfirmed) {
-
                         Swal.fire({
                             title: "Deleting...",
                             allowOutsideClick: false,
                             didOpen: () => Swal.showLoading()
                         });
-
                         Livewire.dispatch("delete-staffQr-confirmed", { staffqrId });
                     }
                 });
             };
 
-            // ✅ BULK DELETE CONFIRM (THIS IS NEW)
             window.confirmBulkDelete = function () {
                 Swal.fire({
-                    title: "Delete selected Qr-Code?",
+                    title: "Delete selected QR codes?",
                     text: "This action cannot be undone!",
                     icon: "warning",
                     showCancelButton: true,
@@ -276,25 +284,21 @@
                     cancelButtonText: "Cancel"
                 }).then((result) => {
                     if (result.isConfirmed) {
-
                         Swal.fire({
                             title: "Deleting...",
                             allowOutsideClick: false,
                             didOpen: () => Swal.showLoading()
                         });
-
-                        // 🔥 CALL YOUR EXISTING METHOD
                         Livewire.find(
                             document.querySelector('[wire\\:id]').getAttribute('wire:id')
                         ).call('deleteSelected');
                     }
                 });
             };
-
         });
     </script>
 
-    <!-- ✅ SweetAlert Delete Notifications -->
+    <!-- SweetAlert Delete Notifications -->
     @if (session()->has('deleted'))
         <script>
             Swal.fire({
@@ -302,7 +306,7 @@
                 timerProgressBar: true,
                 title: "{{ session('deleted') }}",
                 showConfirmButton: false,
-                timer: 2000, 
+                timer: 2000,
                 didOpen: (toast) => {
                     toast.onmouseenter = Swal.stopTimer;
                     toast.onmouseleave = Swal.resumeTimer;
@@ -311,8 +315,7 @@
         </script>
     @endif
 
-
-    <!-- ✅ SweetAlert Copy Staff Link Notifications -->
+    <!-- SweetAlert Copy Link Notifications -->
     <script>
         function copyLink(link) {
             if (navigator.clipboard && window.isSecureContext) {
@@ -327,7 +330,6 @@
                     });
                 }).catch(() => showCopyError());
             } else {
-                // ✅ Fallback for insecure origins
                 const textArea = document.createElement("textarea");
                 textArea.value = link;
                 document.body.appendChild(textArea);
@@ -361,9 +363,7 @@
         }
     </script>
 
-
-
-    <!-- ✅ SweetAlert Qr-code Status Changed Notifications -->
+    <!-- SweetAlert Status Changed Notifications -->
     <script>
         window.addEventListener('status-changed', event => {
             Swal.fire({

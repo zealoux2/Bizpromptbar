@@ -321,7 +321,6 @@
                                         Processing...
                                     </span>
                                 </div>
-                                
                             </button>
 
                             <!-- Trust Badges -->
@@ -426,11 +425,11 @@
                 },
 
                 taxAmount() {
-                    return (this.subtotal() * this.tax_fee) / 100;
+                    return Math.ceil((this.subtotal() * this.tax_fee) / 100);
                 },
 
                 serviceAmount() {
-                    return (this.subtotal() * this.service_charge) / 100;
+                    return Math.ceil((this.subtotal() * this.service_charge) / 100);
                 },
 
                 totals() {

@@ -144,9 +144,7 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                             @foreach($orders->where('status', 'accepted') as $order)
                                 <div x-data="{ openModal: false }" @keydown.escape.window="openModal = false" class="relative">
-                                    <div
-                                        class="bg-white rounded-lg overflow-hidden transition-all duration-300 border border-gray-400"
-                                    >
+                                    <div class="bg-white rounded-lg overflow-hidden transition-all duration-300 border border-gray-400">
                                         <div class="p-4 border-b border-gray-100">
                                             <div class="flex justify-between items-start mb-4">
                                                 <div>
@@ -202,6 +200,29 @@
                                                 </div>
                                             </div>
                                             
+                                            <div class="border-t my-4 space-y-2">
+                                                <div class="flex justify-between">
+                                                    <span class="text-slate-500">Service Fee</span>
+                                                    <span class="font-semibold text-slate-800">{{ $currency }}{{ number_format($order->service_fee_amount) }}</span>
+                                                </div>
+
+                                                <div class="flex justify-between">
+                                                    <span class="text-slate-500">Tax Fee</span>
+                                                    <span class="font-semibold text-slate-800">{{ $currency }}{{ number_format($order->tax_amount) }}</span>
+                                                </div>
+
+                                                <div class="flex justify-between">
+                                                    <span class="text-slate-500">Bonus Used</span>
+                                                    <span class="font-semibold text-slate-800">{{ $currency }}{{ number_format($order->bonus_used) }}</span>
+                                                </div>
+
+                                                <div class="flex justify-between items-center pt-4">
+                                                    <span class="font-semibold text-gray-900">Total</span>
+                                                    <span class="text-xl font-extrabold text-emerald-600">
+                                                        {{ $currency }}{{ number_format($order->total_amount, 2) }}
+                                                    </span>
+                                                </div>
+                                            </div>
                                         </div>
 
                                         <div class="p-4 bg-gray-50 border-t border-gray-100">
@@ -261,11 +282,29 @@
                                                     </div>
                                                 @endforeach
 
-                                                <div class="flex justify-between items-center pt-4 border-t">
-                                                    <span class="font-semibold text-gray-900">Total</span>
-                                                    <span class="text-xl font-extrabold text-emerald-600">
-                                                        {{ $currency }}{{ number_format($order->items->sum(fn($i) => $i->quantity * $i->price), 2) }}
-                                                    </span>
+
+                                                <div class="border-t pt-4 space-y-3.5">
+                                                    <div class="flex justify-between text-sm">
+                                                        <span class="text-slate-500">Service Fee</span>
+                                                        <span class="font-semibold text-slate-800">{{ $currency }}{{ number_format($order->service_fee_amount) }}</span>
+                                                    </div>
+
+                                                    <div class="flex justify-between text-sm">
+                                                        <span class="text-slate-500">Tax Fee</span>
+                                                        <span class="font-semibold text-slate-800">{{ $currency }}{{ number_format($order->tax_amount) }}</span>
+                                                    </div>
+
+                                                    <div class="flex justify-between text-sm">
+                                                        <span class="text-slate-500">Bonus Used</span>
+                                                        <span class="font-semibold text-slate-800">{{ $currency }}{{ number_format($order->bonus_used) }}</span>
+                                                    </div>
+
+                                                    <div class="flex justify-between items-center pt-4">
+                                                        <span class="font-semibold text-gray-900">Total</span>
+                                                        <span class="text-xl font-extrabold text-[var(--mainColor)]">
+                                                            {{ $currency }}{{ number_format($order->total_amount, 2) }}
+                                                        </span>
+                                                    </div>
                                                 </div>
                                             </div>
 
@@ -287,81 +326,6 @@
                     </template>
 
 
-                    <!-- List View -->
-                    <template x-if="viewMode === 'list'">
-                        <div class="bg-white rounded-lg shadow-lg overflow-hidden">
-                            <div class="overflow-x-auto">
-                                <table class="w-full text-nowrap">
-                                    <thead class="bg-gray-50">
-                                        <tr>
-                                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Order Details</th>
-                                            @if($orders->first() && $orders->first()->table_id != null)
-                                                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Table</th>
-                                            @endif
-                                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Assigned Staff</th>
-                                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Items</th>
-                                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Total</th>
-                                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Status</th>
-                                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Actions</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody class="divide-y divide-gray-100">
-                                        @foreach($orders->where('status', 'accepted') as $order)
-                                        <tr class="hover:bg-gray-50 transition-colors">
-                                            <td class="px-6 py-4">
-                                                <div>
-                                                    <div class="font-semibold text-gray-900">#{{ $order->order_number }}</div>
-                                                    <div class="text-sm text-gray-500">{{ $order->created_at->diffForHumans() }}</div>
-                                                </div>
-                                            </td>
-                                            @if($order->table_id != null)
-                                                <td class="px-6 py-4">
-                                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm bg-blue-50 text-blue-700">
-                                                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
-                                                        </svg>
-                                                        {{ $order->table->label ?? 'N/A' }}
-                                                    </span>
-                                                </td>
-                                            @endif
-                                            <td class="px-6 py-4">
-                                                <div class="text-sm text-gray-900">{{ $order->staff->name ?? 'Unassigned' }}</div>
-                                            </td>
-                                            <td class="px-6 py-4">
-                                                <div class="text-sm text-gray-900">{{ $order->items->count() }} items</div>
-                                            </td>
-                                            <td class="px-6 py-4">
-                                                <span class="font-semibold text-gray-900">
-                                                    ${{ number_format($order->items->sum(function($item) { return $item->quantity * $item->price; }), 2) }}
-                                                </span>
-                                            </td>
-                                            <td class="px-6 py-4">
-                                                <span :class="getStatusColor('{{ $order->status }}')" class="px-3 py-1 rounded-full text-xs font-medium border">
-                                                    {{ ucfirst($order->status) }}
-                                                </span>
-                                            </td>
-                                            <td class="px-6 py-4">
-                                                <div class="flex gap-2">
-                                                    <button class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
-                                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-                                                        </svg>
-                                                    </button>
-                                                    <button class="p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors">
-                                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                                                        </svg>
-                                                    </button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                        @endforeach
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </template>
 
                     
                     <!-- Empty State -->
@@ -559,82 +523,6 @@
                         </div>
                     </template>
 
-
-                    <!-- List View -->
-                    <template x-if="viewMode === 'list'">
-                        <div class="bg-white rounded-lg shadow-lg overflow-hidden">
-                            <div class="overflow-x-auto">
-                                <table class="w-full text-nowrap">
-                                    <thead class="bg-gray-50">
-                                        <tr>
-                                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Order Details</th>
-                                            @if($orders->first() && $orders->first()->table_id != null)
-                                                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Table</th>
-                                            @endif
-                                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Assigned Staff</th>
-                                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Items</th>
-                                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Total</th>
-                                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Status</th>
-                                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Actions</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody class="divide-y divide-gray-100">
-                                        @foreach($orders->where('status', 'pending') as $order)
-                                        <tr class="hover:bg-gray-50 transition-colors">
-                                            <td class="px-6 py-4">
-                                                <div>
-                                                    <div class="font-semibold text-gray-900">#{{ $order->order_number }}</div>
-                                                    <div class="text-sm text-gray-500">{{ $order->created_at->diffForHumans() }}</div>
-                                                </div>
-                                            </td>
-                                            @if($order->table_id != null)
-                                                <td class="px-6 py-4">
-                                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm bg-blue-50 text-blue-700">
-                                                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
-                                                        </svg>
-                                                        {{ $order->table->label ?? 'N/A' }}
-                                                    </span>
-                                                </td>
-                                            @endif
-                                            <td class="px-6 py-4">
-                                                <div class="text-sm text-gray-900">{{ $order->staff->name ?? 'Unassigned' }}</div>
-                                            </td>
-                                            <td class="px-6 py-4">
-                                                <div class="text-sm text-gray-900">{{ $order->items->count() }} items</div>
-                                            </td>
-                                            <td class="px-6 py-4">
-                                                <span class="font-semibold text-gray-900">
-                                                    ${{ number_format($order->items->sum(function($item) { return $item->quantity * $item->price; }), 2) }}
-                                                </span>
-                                            </td>
-                                            <td class="px-6 py-4">
-                                                <span :class="getStatusColor('{{ $order->status }}')" class="px-3 py-1 rounded-full text-xs font-medium border">
-                                                    {{ ucfirst($order->status) }}
-                                                </span>
-                                            </td>
-                                            <td class="px-6 py-4">
-                                                <div class="flex gap-2">
-                                                    <button class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
-                                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-                                                        </svg>
-                                                    </button>
-                                                    <button class="p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors">
-                                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                                                        </svg>
-                                                    </button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                        @endforeach
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </template>
 
                     
                     <!-- Pagination -->

@@ -8,19 +8,22 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use App\Models\Product;
 use App\Models\ProductTemplate;
+use App\Models\ProductTemplateCategory;
 
 class AddProduct extends Component
 {
     use WithFileUploads;
 
     public $name;
-    public $category;
+    public $category_id;
     public $price;
     public $cost_price;
     public $quantity = 0;
     public $status = 'available';
     public $popularity = 'medium';
     public $image;
+
+    public $categories = [];
 
     public $productTemplates = [];
     public $selectedTemplate = null;
@@ -29,9 +32,11 @@ class AddProduct extends Component
     public function mount()
     {
         $bar = Auth::user()->bar;
-
+ 
         // Load all product templates
-        $this->productTemplates = ProductTemplate::all();
+        $this->productTemplates = ProductTemplate::with('category')->get();
+
+        $this->categories = ProductTemplateCategory::orderBy('name')->get();
     }
 
     protected $rules = [
@@ -45,11 +50,11 @@ class AddProduct extends Component
 
         if ($template) {
             $this->selectedTemplate = $template;
-            $this->category = $template->category;
+            $this->category_id = $template->category_id;
             $this->showUploadField = false;
         } else {
             $this->selectedTemplate = null;
-            $this->category = '';
+            $this->category_id = null;
             $this->showUploadField = true;
         }
 
@@ -60,7 +65,7 @@ class AddProduct extends Component
     {
         $this->validate([
             'name' => 'required|string|max:255',
-            'category' => 'required|string|max:255',
+            'category_id' => 'required|exists:product_template_categories,id',
             'popularity' => 'required|string|max:255',
             'price' => 'required|numeric|min:0',
             'cost_price' => 'required|numeric|min:0',
@@ -95,7 +100,7 @@ class AddProduct extends Component
         Product::create([
             'bar_id' => $bar->id,
             'name' => $this->name,
-            'category' => $this->category,
+            'category_id' => $this->category_id,
             'popularity' => $this->popularity,
             'price' => $this->price,
             'cost_price' => $this->cost_price,
@@ -110,7 +115,7 @@ class AddProduct extends Component
         // Use Livewire redirect
         $this->redirect(request()->header('referer') ?? route('dashboard.add-product'));
     }
-
+ 
     public function render()
     {
         return view('livewire.owner.add-product', [

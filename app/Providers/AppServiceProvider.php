@@ -24,10 +24,12 @@ class AppServiceProvider extends ServiceProvider
     {
         // Share active bar context to all views if accessed via subdomain
         $host = Request::getHost();
+        
 
         if (!app()->runningInConsole() && str_contains($host, env('APP_DOMAIN'))) {
             $parts = explode('.', $host);
             $subdomain = $parts[0] ?? null;
+            
 
             if ($subdomain && $subdomain !== '127') {
                 $bar = Bar::where('subdomain', $subdomain)->first();

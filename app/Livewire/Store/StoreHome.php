@@ -22,7 +22,7 @@ class StoreHome extends Component
     public $popularProducts;
     public $categories;
 
-    public $activeCategory = 'Popular Drinks';
+    public $activeCategory = 'popular';
     public $linkExpired = false;
     public $token;
     public $currency;
@@ -77,12 +77,37 @@ class StoreHome extends Component
 
     protected function loadProducts()
     {
-        $this->products = Product::where('bar_id', $this->bar->id)
+        // Load products with their category
+        $this->products = Product::with('productcategory')
+            ->where('bar_id', $this->bar->id)
             ->where('status', 'available')
-            ->get();
+            ->get()
+            ->map(function ($product) {
+                return [
+                    'id' => $product->id,
+                    'name' => $product->name,
+                    'description' => $product->description,
+                    'price' => $product->price,
+                    'image' => $product->image,
+                    'popularity' => $product->popularity,
+                    'category_id' => $product->category_id,
+                    'category_name' => $product->productcategory?->name, // safe access
+                ];
+            });
 
-        $this->popularProducts = $this->products->where('popularity', 'high');
-        $this->categories = $this->products->pluck('category')->unique()->values();
+        // Popular products
+        $this->popularProducts = $this->products
+            ->where('popularity', 'high')
+            ->values();
+
+        // Extract unique categories for the frontend dropdown
+        $this->categories = $this->products
+            ->map(fn($p) => [
+                'id' => $p['category_id'],
+                'name' => $p['category_name'],
+            ])
+            ->unique('id')
+            ->values();
     }
 
     // =========================
@@ -112,9 +137,6 @@ class StoreHome extends Component
         $cartItem->price_snapshot = $product->price;
         $cartItem->save();
 
-        $this->storeVisit->update([
-            'expires_at' => $this->storeVisit->expires_at->addMinutes(5)
-        ]);
 
         $this->dispatch('cartUpdated');
     }

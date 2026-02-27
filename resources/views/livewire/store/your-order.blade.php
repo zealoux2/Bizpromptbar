@@ -1,23 +1,7 @@
-<div x-data="{ openRewards: false }" wire:poll.5s="checkStatus" class="min-h-screen bg-gray-50">
+<div x-data="{ openRewards: false }" wire:poll.3s="checkStatus" class="min-h-screen bg-gray-50">
 
     <!-- Header -->
-    <header class="sticky top-0 z-50 backdrop-blur-xl bg-white/80 border-b border-amber-100">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-            <div class="flex justify-between items-center">
-                <div class="flex items-center space-x-2">
-                    <div class="w-8 h-8 bg-gradient-to-br from-amber-400 to-amber-600 rounded-xl rotate-45"></div>
-                    <h1 class="text-2xl font-bold bg-gradient-to-r from-amber-600 to-amber-500 bg-clip-text text-transparent tracking-tight">Ballers Lounge</h1>
-                </div>
-                <button @click="openRewards = true"
-                        class="relative w-12 h-12 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 
-                                flex items-center justify-center shadow-lg shadow-amber-200 hover:shadow-xl 
-                                hover:scale-110 transition-all duration-300 group">
-                    <span class="text-white font-bold text-lg">S</span>
-                    <span class="absolute -top-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white"></span>
-                </button>
-            </div>
-        </div>
-    </header>
+    @include('livewire.store.header')
 
     <!-- MAIN CONTENT -->
     <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-6 py-6 lg:py-10">
@@ -98,7 +82,7 @@
                     <div class="relative mt-8">
                         <div class="absolute left-5 top-0 bottom-0 w-0.5 bg-gray-300"></div>
                         
-                        <ul class="space-y-6 relative" x-data="{ orderStatus: @js($orderStatus) }">
+                        <ul class="space-y-6 relative"   x-data="{ orderStatus: @entangle('order.status') }">
 
                             <!-- STEP 1: ORDER RECEIVED -->
                             <li class="flex md:flex-row flex-col md:items-center md:justify-between gap-4">
@@ -177,13 +161,11 @@
                                 </div>
 
                                 <p x-show="orderStatus === 'accepted'"
-                                    class="text-sm px-4 py-1 rounded-full w-fit ml-14 md:ml-0 transition-all"
-                                    :class="orderStatus === 'accepted'
-                                        ? 'bg-green-600 text-white'
-                                        : 'bg-gray-200 text-gray-600'"
-                                >
-                                    <!-- Replace with accepted_at if you have it -->
-                                    {{ optional($order->updated_at)->format('h:i A') }}
+                                class="text-sm px-4 py-1 rounded-full w-fit ml-14 md:ml-0 transition-all"
+                                :class="orderStatus === 'accepted'
+                                    ? 'bg-green-600 text-white'
+                                    : 'bg-gray-200 text-gray-600'">
+                                    <span x-text="orderStatus === 'accepted' ? '{{ $order->updated_at->format('h:i A') }}' : ''"></span>
                                 </p>
                             </li>
 
@@ -222,13 +204,11 @@
                                 </div>
 
                                 <p x-show="orderStatus === 'completed'"
-                                    class="text-sm px-4 py-1 rounded-full w-fit ml-14 md:ml-0 transition-all"
-                                    :class="orderStatus === 'completed'
-                                        ? 'bg-green-600 text-white'
-                                        : 'bg-gray-200 text-gray-600'"
-                                >
-                                    <!-- Replace with accepted_at if you have it -->
-                                    {{ optional($order->updated_at)->format('h:i A') }}
+                                class="text-sm px-4 py-1 rounded-full w-fit ml-14 md:ml-0 transition-all"
+                                :class="orderStatus === 'completed'
+                                    ? 'bg-blue-600 text-white'
+                                    : 'bg-gray-200 text-gray-600'">
+                                    <span x-text="orderStatus === 'completed' ? '{{ $order->updated_at->format('h:i A') }}' : ''"></span>
                                 </p>
                             </li>
                         </ul>
@@ -322,23 +302,48 @@
     </main>
 
     <!-- SIGNUP MODAL -->
-    <div x-show="openRewards" x-transition class="fixed inset-0 bg-black/50 px-2  flex items-center justify-center z-50">
-        <div @click.away="openRewards = false" class="w-full max-w-md bg-white rounded-2xl shadow-lg px-4 py-6 md:p-6">
+    <div x-show="openRewards" x-transition x-cloak class="fixed inset-0 bg-black/50 px-2  flex items-center justify-center z-50">
+        <div @click.away="openRewards = false" x-cloak class="w-full max-w-md bg-white rounded-2xl shadow-lg px-4 py-6 md:p-6">
             <h3 class="text-xl font-bold text-slate-800">Join {{ $bar->name }}</h3>
             <p class="text-sm text-slate-500 mt-2">Enter your phone number to start earning rewards and save your orders.</p>
 
             <div class="mt-4 space-y-5">
                 <input type="text" wire:model="name" placeholder="Your Name" class="w-full px-4 py-4 rounded-lg border border-gray-400 focus:ring-2 focus:ring-slate-800 outline-none"/>
+                @error('name') 
+                    <p class="text-red-500 text-sm mt-2 flex items-center gap-1">
+                        <i class="fas fa-exclamation-circle"></i>
+                        {{ $message }}
+                    </p> 
+                @enderror
 
                 <input type="tel" wire:model="phone" placeholder="+234 800 000 0000" class="w-full px-4 py-4 rounded-lg border border-gray-400 focus:ring-2 focus:ring-slate-800 outline-none"/>
+                @error('phone') 
+                    <p class="text-red-500 text-sm mt-2 flex items-center gap-1">
+                        <i class="fas fa-exclamation-circle"></i>
+                        {{ $message }}
+                    </p> 
+                @enderror
 
                 <label class="flex items-center mt-2">
                     <input type="checkbox" wire:model="sms_opt_in" class="mr-2">
                     Send me promotions and offers
                 </label>
 
-                <button wire:click="updateCustomerDetails" class="w-full mt-4 py-3 bg-slate-800 text-white rounded-xl font-semibold hover:bg-slate-900 transition">
-                    Verify & Sign Up
+                <button wire:click="updateCustomerDetails" wire:loading.attr="disabled" wire:target="updateCustomerDetails" class="w-full mt-4 btn-secondary transition flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                >
+                    <span wire:loading.remove wire:target="updateCustomerDetails">
+                        Verify & Sign Up
+                    </span>
+
+                    <span wire:loading wire:target="updateCustomerDetails" class="flex items-center justify-center gap-2">
+                        <svg class="animate-spin h-5 w-5" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor"
+                                d="M4 12a8 8 0 018-8v8H4z">
+                            </path>
+                        </svg>
+                        Processing...
+                    </span>
                 </button>
             </div>
         </div>

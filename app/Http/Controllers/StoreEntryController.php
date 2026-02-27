@@ -21,26 +21,26 @@ class StoreEntryController extends Controller
             ->where('unique_code', strtoupper($id))
             ->firstOrFail();
 
-        $ip = $request->ip();
+        // $ip = $request->ip();
 
-        $existingVisit = StoreVisit::where('bar_id', $bar->id)
-            ->where('ip_address', $ip)
-            ->where('status', 'active')
-            ->where('expires_at', '>', now())
-            ->latest()
-            ->first();
+        // $existingVisit = StoreVisit::where('bar_id', $bar->id)
+        //     ->where('ip_address', $ip)
+        //     ->where('status', 'active')
+        //     ->where('expires_at', '>', now())
+        //     ->latest()
+        //     ->first();
 
-        if ($existingVisit) {
-            return redirect()->route('store.visit', [
-                'barSubdomain' => $bar->slug,
-                'token' => $existingVisit->visit_token,
-            ]);
-        }
+        // if ($existingVisit) {
+        //     return redirect()->route('store.visit', [
+        //         'barSubdomain' => $bar->slug,
+        //         'token' => $existingVisit->visit_token,
+        //     ]);
+        // }
 
         $visit = StoreVisit::create([
             'bar_id' => $bar->id,
             'staff_id' => $staff->id,
-            'ip_address' => $ip,
+            'ip_address' => $request->ip(),
             'visit_token' => (string) Str::uuid(),
             'status' => 'active',
             'expires_at' => now()->addHours(2),
@@ -60,27 +60,11 @@ class StoreEntryController extends Controller
             
         $table = $bar->tables()->where('unique_code', strtoupper($request->route('code')))->firstOrFail();
 
-        $ip = $request->ip();
-
-        $existingVisit = StoreVisit::where('bar_id', $bar->id)
-            ->where('ip_address', $ip)
-            ->where('status', 'active')
-            ->where('expires_at', '>', now())
-            ->latest()
-            ->first();
-
-        if ($existingVisit) {
-            return redirect()->route('store.visit', [
-                'barSubdomain' => $bar->slug,
-                'token' => $existingVisit->visit_token,
-            ]);
-        }
-
         $visit = StoreVisit::create([
             'bar_id' => $bar->id,
             'table_id' => $table->id,
             'visit_token' => Str::uuid(),
-            'ip_address' => $ip,
+            'ip_address' => $request->ip(),
             'status' => 'active',
             'expires_at' => now()->addHours(2),
         ]);

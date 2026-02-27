@@ -11,9 +11,14 @@ class ProductTemplate extends Model
 
     protected $fillable = [
         'name',
-        'category',
+        'category_id',
         'description',
         'image_path',
     ];
+
+    public function category()
+    {
+        return $this->belongsTo(ProductTemplateCategory::class, 'category_id');
+    }
 
 }

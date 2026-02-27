@@ -7,13 +7,15 @@ use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Product;
 use App\Models\ProductCategory;
+use App\Models\ProductTemplateCategory;
 
 class EditProduct extends Component
 {
     use WithFileUploads;
 
     public $product;
-    public $name, $category, $price, $cost_price, $popularity, $quantity, $status, $image;
+    public $category;
+    public $name, $category_id, $price, $cost_price, $popularity, $quantity, $status, $image;
     public $categories = [];
     public $existingImage;
 
@@ -22,11 +24,14 @@ class EditProduct extends Component
         $bar = Auth::user()->bar;
 
         $this->product = Product::where('bar_id', $bar->id)->findOrFail($id);
-        $this->categories = $bar ? $bar->categories()->pluck('name')->toArray() : [];
+
+        $this->categories = ProductTemplateCategory::orderBy('name')->get();
+
+        $this->category = ProductTemplateCategory::whereKey($this->product->category_id)->value('name');
 
         // Preload product data
         $this->name = $this->product->name;
-        $this->category = $this->product->category;
+        $this->category_id = $this->product->category_id;
         $this->price = $this->product->price;
         $this->cost_price = $this->product->cost_price;
         $this->popularity = $this->product->popularity;
@@ -37,7 +42,7 @@ class EditProduct extends Component
 
     protected $rules = [
         'name' => 'required|string|max:255',
-        'category' => 'required|string',
+        'category_id' => 'required|exists:product_template_categories,id',
         'price' => 'required|numeric|min:0',
         'cost_price' => 'required|numeric|min:0',
         'quantity' => 'required|integer|min:0',
@@ -68,7 +73,7 @@ class EditProduct extends Component
 
         $this->product->update([
             'name' => $this->name,
-            'category' => $this->category,
+            'category_id' => $this->category_id,
             'price' => $this->price,
             'cost_price' => $this->cost_price,
             'popularity' => $this->popularity,

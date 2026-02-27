@@ -28,6 +28,7 @@ class Order extends Model
         'bonus_used',
         'service_fee_amount',
         'tax_amount',
+        'customer_request',
     ];
 
     public function bar()

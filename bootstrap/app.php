@@ -10,6 +10,10 @@ return Application::configure(basePath: dirname(__DIR__))
             __DIR__.'/../routes/web.php',
             __DIR__.'/../routes/store.php',
             __DIR__.'/../routes/staff.php',
+            __DIR__.'/../routes/super-admin.php',
+        ],
+        api: [
+            __DIR__.'/../routes/api.php', // <-- add this line
         ],
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
@@ -17,10 +21,14 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
             'staff.guest' => \App\Http\Middleware\EnsureStaffGuest::class,
+            'superadmin.guest' => \App\Http\Middleware\EnsureSuperAdminGuest::class,
         ]);
         $middleware->redirectGuestsTo(function ($request) {
             if ($request->is('staff/*')) {
                 return route('staff.login');
+            }
+            if ($request->is('super-admin/*')) {
+                return route('superadmin.login');
             }
             return route('login');
         });

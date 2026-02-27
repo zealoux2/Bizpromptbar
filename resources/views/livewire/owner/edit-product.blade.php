@@ -1,8 +1,8 @@
-<div class="max-w-4xl mx-auto p-4">
-    <div class="bg-white rounded-xl shadow-soft p-4 md:p-6 border border-[var(--mainColor)] border-b-4">
+<div class="p-0">
+    <div class="">
         <!-- Header -->
         <div class="flex items-center gap-3 mb-6 pb-4 border-b border-gray-100">
-            <div class="p-2 bg-green-600 rounded-lg shadow">
+            <div class="bg-[var(--mainColor)] rounded-full h-12 w-12 shadow flex items-center justify-center">
                 <i class="fas fa-plus text-white text-lg"></i>
             </div>
             <div>
@@ -20,135 +20,169 @@
         @endif
 
         <!-- Form -->
-        <form wire:submit.prevent="updateProduct" class="space-y-6">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <!-- Product Name -->
-                <div>
-                    <label class="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
-                        <i class="fas fa-tag text-green-600 text-sm"></i>
-                        Product Name
-                    </label>
-                    <input wire:model.live="name" type="text" 
-                        class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200"
-                        placeholder="e.g. Heineken Lager Beer">
-                    @error('name') 
-                        <p class="text-red-500 text-sm mt-2 flex items-center gap-1">
-                            <i class="fas fa-exclamation-circle"></i>
-                            {{ $message }}
-                        </p> 
-                    @enderror
-                </div>
+        <form wire:submit.prevent="updateProduct" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="bg-white py-5 shadow lg:col-span-2">
+                <p class="border-b border-gray-300 px-5 pb-5 text-lg font-semibold">
+                    Add Product Form
+                </p>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 p-5">
+                    <!-- Product Name -->
+                    <div>
+                        <label class="text-sm font-medium text-gray-700 mb-2">
+                            Product Name
+                        </label>
+                        <input wire:model.live="name" type="text" 
+                            class="w-full border border-gray-300 rounded px-4 py-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200"
+                            placeholder="e.g. Heineken Lager Beer">
+                        @error('name') 
+                            <p class="text-red-500 text-sm mt-2 flex items-center gap-1">
+                                <i class="fas fa-exclamation-circle"></i>
+                                {{ $message }}
+                            </p> 
+                        @enderror
+                    </div>
 
-                <!-- Category -->
-                <div x-data="{ showInput: false }">
-                    <label class="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
-                        <i class="fas fa-folder text-green-600 text-sm"></i>
-                        Category
-                    </label>
-                    
-                    <div class="flex gap-2">
-                        <select x-show="!showInput" wire:model="category" 
-                            class="w-100 flex-1 border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200 overflow-hidden">
-                            <option value="">Select Category</option>
-                            @foreach ($categories as $cat)
-                                <option value="{{ $cat }}">{{ $cat }}</option>
-                            @endforeach
+                    <!-- Category -->
+                    <div x-data="{ showInput: false }">
+                        <label class="text-sm font-medium text-gray-700 mb-2">
+                            Category
+                        </label>
+                        
+                        <div class="flex gap-2">
+                            <select x-show="!showInput" wire:model="category_id" 
+                                class="w-100 flex-1 border border-gray-300 rounded px-4 py-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200 overflow-hidden">
+                                <option value="">Select Category</option>
+                                @foreach($categories as $category)
+                                    <option value="{{ $category->id }}">
+                                        {{ $category->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+
+                            <input x-show="showInput" wire:model="category" type="text" 
+                                class="flex-1 border border-gray-300 rounded px-4 py-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200" 
+                                placeholder="Enter new category">
+
+                            <button type="button" @click="showInput = !showInput"
+                                class="px-4 py-3 bg-green-600 text-white rounded hover:bg-green-700 transition-all duration-200 shadow-sm hover:shadow">
+                                <i x-show="!showInput" class="fas fa-plus"></i>
+                                <i x-show="showInput" class="fas fa-times"></i>
+                            </button>
+                        </div>
+
+                        @error('category') 
+                            <p class="text-red-500 text-sm mt-2 flex items-center gap-1">
+                                <i class="fas fa-exclamation-circle"></i>
+                                {{ $message }}
+                            </p> 
+                        @enderror
+                    </div>
+
+                    <!-- Cost Price -->
+                    <div>
+                        <label class="text-sm font-medium text-gray-700 mb-2">
+                            Cost Price
+                        </label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">{{ auth()->user()->currency ?? '$' }}</span>
+                            <input x-data="{ display: '' }" x-model="display" 
+                                x-init="display = new Intl.NumberFormat().format($wire.cost_price ?? '')"
+                                x-on:input="
+                                    let raw = display.replace(/,/g, '');
+                                    if(!isNaN(raw)) {
+                                        $wire.cost_price = raw;
+                                        display = new Intl.NumberFormat().format(raw);
+                                    }
+                                "
+                                type="text"
+                                class="w-full border border-gray-300 rounded pl-10 pr-4 py-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200">
+                        </div>
+                        @error('cost_price') 
+                            <p class="text-red-500 text-sm mt-2 flex items-center gap-1">
+                                <i class="fas fa-exclamation-circle"></i>
+                                {{ $message }}
+                            </p> 
+                        @enderror
+                    </div>
+
+                    <!-- Selling Price -->
+                    <div>
+                        <label class="text-sm font-medium text-gray-700 mb-2">
+                            Selling Price
+                        </label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">{{ auth()->user()->currency ?? '$' }}</span>
+                            <input x-data="{ display: '' }" x-model="display" 
+                                x-init="display = new Intl.NumberFormat().format($wire.price ?? '')"
+                                x-on:input="
+                                    let raw = display.replace(/,/g, '');
+                                    if(!isNaN(raw)) {
+                                        $wire.price = raw;
+                                        display = new Intl.NumberFormat().format(raw);
+                                    }
+                                "
+                                type="text" 
+                                class="w-full border border-gray-300 rounded pl-10 pr-4 py-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200">
+                        </div>
+                        @error('price') 
+                            <p class="text-red-500 text-sm mt-2 flex items-center gap-1">
+                                <i class="fas fa-exclamation-circle"></i>
+                                {{ $message }}
+                            </p> 
+                        @enderror
+                    </div>
+
+                    <!-- Popularity -->
+                    <div>
+                        <label class="text-sm font-medium text-gray-700 mb-2">
+                            Popularity
+                        </label>
+                        <select wire:model="popularity" 
+                            class="w-full border border-gray-300 rounded px-4 py-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200">
+                            <option value="high">High</option>
+                            <option value="medium">Medium</option>
+                            <option value="low">Low</option>
                         </select>
-
-                        <input x-show="showInput" wire:model="category" type="text" 
-                            class="flex-1 border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200" 
-                            placeholder="Enter new category">
-
-                        <button type="button" @click="showInput = !showInput"
-                            class="px-4 py-3 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-all duration-200 shadow-sm hover:shadow">
-                            <i x-show="!showInput" class="fas fa-plus"></i>
-                            <i x-show="showInput" class="fas fa-times"></i>
-                        </button>
+                        @error('popularity') 
+                            <p class="text-red-500 text-sm mt-2 flex items-center gap-1">
+                                <i class="fas fa-exclamation-circle"></i>
+                                {{ $message }}
+                            </p> 
+                        @enderror
                     </div>
 
-                    @error('category') 
-                        <p class="text-red-500 text-sm mt-2 flex items-center gap-1">
-                            <i class="fas fa-exclamation-circle"></i>
-                            {{ $message }}
-                        </p> 
-                    @enderror
-                </div>
-
-                <!-- Cost Price -->
-                <div>
-                    <label class="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
-                        <i class="fas fa-money-bill-wave text-green-600 text-sm"></i>
-                        Cost Price
-                    </label>
-                    <div class="relative">
-                        <span class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">{{ auth()->user()->currency ?? '$' }}</span>
-                        <input wire:model="cost_price" type="number" step="0.01" 
-                            class="w-full border border-gray-300 rounded-xl pl-10 pr-4 py-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200">
+                    <!-- Status -->
+                    <div>
+                        <label class="text-sm font-medium text-gray-700 mb-2">
+                            Status
+                        </label>
+                        <select wire:model="status" 
+                            class="w-full border border-gray-300 rounded px-4 py-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200">
+                            <option value="available">Available</option>
+                            <option value="unavailable">Unavailable</option>
+                        </select>
+                        @error('status') 
+                            <p class="text-red-500 text-sm mt-2 flex items-center gap-1">
+                                <i class="fas fa-exclamation-circle"></i>
+                                {{ $message }}
+                            </p> 
+                        @enderror
                     </div>
-                    @error('cost_price') 
-                        <p class="text-red-500 text-sm mt-2 flex items-center gap-1">
-                            <i class="fas fa-exclamation-circle"></i>
-                            {{ $message }}
-                        </p> 
-                    @enderror
                 </div>
 
-                <!-- Selling Price -->
-                <div>
-                    <label class="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
-                        <i class="fas fa-tag text-green-600 text-sm"></i>
-                        Selling Price
-                    </label>
-                    <div class="relative">
-                        <span class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">{{ auth()->user()->currency ?? '$' }}</span>
-                        <input wire:model="price" type="number" step="0.01" 
-                            class="w-full border border-gray-300 rounded-xl pl-10 pr-4 py-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200">
-                    </div>
-                    @error('price') 
-                        <p class="text-red-500 text-sm mt-2 flex items-center gap-1">
-                            <i class="fas fa-exclamation-circle"></i>
-                            {{ $message }}
-                        </p> 
-                    @enderror
-                </div>
-
-                <!-- Popularity -->
-                <div>
-                    <label class="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
-                        <i class="fas fa-boxes text-green-600 text-sm"></i>
-                        Popularity
-                    </label>
-                    <select wire:model="popularity" 
-                        class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200">
-                        <option value="high">High</option>
-                        <option value="medium">Medium</option>
-                        <option value="low">Low</option>
-                    </select>
-                    @error('popularity') 
-                        <p class="text-red-500 text-sm mt-2 flex items-center gap-1">
-                            <i class="fas fa-exclamation-circle"></i>
-                            {{ $message }}
-                        </p> 
-                    @enderror
-                </div>
-
-                <!-- Status -->
-                <div>
-                    <label class="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
-                        <i class="fas fa-circle text-green-600 text-sm"></i>
-                        Status
-                    </label>
-                    <select wire:model="status" 
-                        class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200">
-                        <option value="available">Available</option>
-                        <option value="unavailable">Unavailable</option>
-                    </select>
-                    @error('status') 
-                        <p class="text-red-500 text-sm mt-2 flex items-center gap-1">
-                            <i class="fas fa-exclamation-circle"></i>
-                            {{ $message }}
-                        </p> 
-                    @enderror
+                <!-- Submit Button -->
+                <div class="flex pt-6 px-5 border-t border-gray-100">
+                    <button type="submit" wire:loading.attr="disabled" class="btn-primary shadow-sm hover:shadow flex items-center gap-2">
+                        
+                        <span wire:loading.remove>
+                            <i class="fas fa-save mr-2"></i>
+                            Save Product
+                        </span>
+                        <span wire:loading>
+                            <i class="fas fa-spinner fa-spin mr-2"></i>
+                            Processing...
+                        </span>
+                    </button>
                 </div>
             </div>
 
@@ -267,21 +301,6 @@
             </div>
 
 
-
-            <!-- Submit Button -->
-            <div class="flex justify-end pt-6 border-t border-gray-100">
-                <button type="submit" wire:loading.attr="disabled" class="btn-primary shadow-sm hover:shadow flex items-center gap-2">
-                    
-                    <span wire:loading.remove>
-                        <i class="fas fa-save mr-2"></i>
-                        Save Product
-                    </span>
-                    <span wire:loading>
-                        <i class="fas fa-spinner fa-spin mr-2"></i>
-                        Processing...
-                    </span>
-                </button>
-            </div>
         </form>
     </div>
 </div>
